@@ -9,7 +9,7 @@ const SECRET = process.env.SCRAPER_SHARED_SECRET;
 const SKEW_MS = Number(process.env.SCRAPER_ALLOWED_SKEW_SECONDS ?? 300) * 1000;
 export function verifyScrapperRequest(
     req: Request,
-    res: Response,
+    _res: Response,
     next: NextFunction
 ) {
     if (!SECRET) {

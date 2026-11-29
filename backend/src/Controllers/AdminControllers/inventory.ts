@@ -46,6 +46,7 @@ export async function handleAdminProductSync(
         storeSlug,
     } = productData as Product;
     log.debug('This is product data ', { data: { productData } });
+    log.debug(`Offer toggle type ${typeof isOnOffer}`);
     try {
         let targetStore = null;
 

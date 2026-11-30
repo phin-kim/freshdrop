@@ -52,14 +52,7 @@ export function verifyScrapperRequest(
         .digest('hex');
     const exp = Buffer.from(expected);
     const sig = Buffer.from(signature);
-    log.debug('Whats the expected after and before buffer same to signature', {
-        data: {
-            signatureBefore: signature,
-            signatureAfter: sig,
-            expectedBefore: expected,
-            expectedAfter: exp,
-        },
-    });
+
     if (exp.length !== sig.length || !crypto.timingSafeEqual(exp, sig)) {
         return {
             success: false,

@@ -101,12 +101,7 @@ export async function handleScrapperPriceSync(req: Request, res: Response) {
             },
         },
     });
-    log.debug('Whats the store.products and whats store.products.product', {
-        data: {
-            storeProducts: store?.products,
-            types: typeof store?.products,
-        },
-    });
+
     if (!store) {
         throw AppError.notFound(`Store ${storeId} not found`);
     }

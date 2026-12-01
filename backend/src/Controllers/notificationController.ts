@@ -4,6 +4,7 @@ import { prisma } from '../Config/DB.js';
 import type { AuthenticatedRequest } from '../Types/auth.js';
 import AppError from '../Utils/appError.js';
 
+//IN APP NOTIFICATIONS
 export const getNotifications = async (
     req: Request,
     res: Response
@@ -60,3 +61,4 @@ export const markAllAsRead = async (
 
     return res.json({ success: true });
 };
+//OTHER NOTIFICATIONS

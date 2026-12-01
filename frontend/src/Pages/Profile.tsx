@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import {
     MdHelpOutline,
@@ -6,6 +7,7 @@ import {
     // MdOutlineCreditCard,
     MdOutlineLocationOn,
     MdOutlineModeEdit,
+    MdOutlineNotifications,
     MdOutlinePerson,
     MdOutlineShoppingBag,
     MdOutlineWarning,
@@ -18,15 +20,21 @@ import { capitalizeName } from '../Helpers/functions';
 import {
     useDeleteAccount,
     useUpdateAvatar,
+    useUpdatePreferences,
     useUpdateProfileInfo,
     useUserSession,
 } from '../Hooks/useUser';
+import { userApi } from '../Library/api';
 import { useAuthStore } from '../Store/authStore';
 import useErrorStore from '../Store/errorStore';
 import useSuccessStore from '../Store/successStore';
 import handleApiError from '../Utils/apiError';
 import { authClient } from '../lib/auth-client';
 
+export interface UserPreferenceResponse {
+    orderEmailOptIn: boolean;
+    discountEmailOptIn: boolean;
+}
 //import createClientLogger from '../Utils/clientLogger';
 
 //const log = createClientLogger('Profile.tsx');
@@ -35,6 +43,7 @@ export default function Profile() {
     const logOut = useAuthStore((state) => state.logout);
     const updateAvatar = useUpdateAvatar();
     const updateProfile = useUpdateProfileInfo();
+    const updateEmailPref = useUpdatePreferences();
     const signOut = () => {
         logOut();
         navigate('/auth/login');
@@ -54,6 +63,9 @@ export default function Profile() {
 
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [showSavedAddresses, setShowSavedAddresses] = useState(false);
+    const [showNotificationPreferences, setShowNotificationPreferences] =
+        useState(false);
+
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
     const [currentPassword, setCurrentPassword] = useState('');
@@ -61,6 +73,65 @@ export default function Profile() {
     const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
 
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+
+    const {
+        data: preferenceData,
+        isLoading,
+        isError,
+    } = useQuery({
+        queryKey: ['user-preferences'],
+        queryFn: async () => {
+            const response = await userApi.get('/user/preferences');
+            return response.data.data;
+        },
+        staleTime: 1000 * 60 * 5,
+    });
+
+    const [overrides, setOverrides] = useState<Partial<UserPreferenceResponse>>(
+        {}
+    );
+    const currentPreferences = {
+        orderEmailOptIn:
+            overrides.orderEmailOptIn ??
+            preferenceData?.orderEmailOptIn ??
+            true,
+        discountEmailOptIn:
+            overrides.discountEmailOptIn ??
+            preferenceData?.discountEmailOptIn ??
+            true,
+    };
+    const updateNotificationPreference = (
+        backendField: keyof UserPreferenceResponse,
+        enabled: boolean
+    ) => {
+        // Optimistically update local overrides instantly
+        setOverrides((prev) => ({ ...prev, [backendField]: enabled }));
+
+        // Fire the mutation to the backend
+        updateEmailPref.mutate(
+            { [backendField]: enabled },
+            {
+                onSuccess: () => {
+                    // Optional: clear override so it relies on fresh server data next time
+                    setOverrides((prev) => {
+                        const next = { ...prev };
+                        delete next[backendField];
+                        return next;
+                    });
+                },
+                onError: () => {
+                    // Revert override on failure
+                    setOverrides((prev) => {
+                        const next = { ...prev };
+                        delete next[backendField];
+                        return next;
+                    });
+                    setError('Failed to save preference.');
+                },
+            }
+        );
+    };
+
     //triggered when the user clicks the edit icon
     const handleImageEdit = () => {
         fileInputRef.current?.click();
@@ -192,6 +263,8 @@ export default function Profile() {
             </div>
         );
     }
+    if (isLoading) return <div>Loading preferences...</div>;
+    if (isError) return <div>Failed to load preferences.</div>;
 
     return (
         <>
@@ -408,6 +481,35 @@ export default function Profile() {
                         </span>
                     </button>
 
+                    <button
+                        type="button"
+                        aria-expanded={showNotificationPreferences}
+                        aria-controls="notification-preferences"
+                        onClick={() =>
+                            setShowNotificationPreferences((isOpen) => !isOpen)
+                        }
+                        className="border-outline-variant/15 hover:border-primary/40 group flex cursor-pointer items-center justify-between rounded-2xl border bg-white p-5 text-left shadow-sm transition-all hover:bg-[#f1f3ff]/40"
+                    >
+                        <div className="flex items-center gap-4">
+                            <div className="bg-secondary-container/60 flex h-10 w-10 items-center justify-center rounded-full">
+                                <span className="material-symbols-outlined text-primary text-xl">
+                                    <MdOutlineNotifications />
+                                </span>
+                            </div>
+                            <div>
+                                <span className="text-on-surface block text-sm leading-none font-bold">
+                                    Notification Preferences
+                                </span>
+                                <span className="text-outline mt-1 block text-[10px] font-semibold">
+                                    Choose which emails you receive
+                                </span>
+                            </div>
+                        </div>
+                        <span className="material-symbols-outlined text-outline transition-transform group-hover:translate-x-1">
+                            <MdOutlineChevronRight />
+                        </span>
+                    </button>
+
                     {/*<button className="border-outline-variant/15 hover:border-primary/40 group flex cursor-pointer items-center justify-between rounded-2xl border bg-white p-5 text-left shadow-sm transition-all hover:bg-[#f1f3ff]/40">
                     <div className="flex items-center gap-4">
                         <div className="bg-secondary-container/60 flex h-10 w-10 items-center justify-center rounded-full">
@@ -452,6 +554,81 @@ export default function Profile() {
                             <MdOutlineChevronRight />
                         </span>
                     </button>
+                </section>
+
+                <section
+                    id="notification-preferences"
+                    aria-labelledby="notification-preferences-title"
+                    hidden={!showNotificationPreferences}
+                    className="border-outline-variant/15 space-y-5 rounded-2xl border bg-white p-6 text-left shadow-sm"
+                >
+                    <div className="space-y-1 border-b border-slate-50 pb-3">
+                        <h3
+                            id="notification-preferences-title"
+                            className="text-on-surface font-sans text-[17px] font-bold"
+                        >
+                            Email Notifications
+                        </h3>
+                        <p className="text-outline text-xs">
+                            Choose which emails you would like to receive.
+                        </p>
+                    </div>
+                    {isError && (
+                        <div className="rounded-lg border border-red-100 bg-red-50 p-3 text-xs text-red-600">
+                            Failed to load preferences.
+                        </div>
+                    )}
+
+                    <label className="flex cursor-pointer items-start justify-between gap-4">
+                        <span>
+                            <span className="text-on-surface block text-sm font-bold">
+                                Purchase emails
+                            </span>
+                            <span className="text-outline mt-1 block text-xs">
+                                Receive emails after you place an order.
+                            </span>
+                        </span>
+                        <input
+                            type="checkbox"
+                            disabled={isLoading || updateEmailPref.isPending}
+                            checked={currentPreferences.orderEmailOptIn}
+                            onChange={(event) =>
+                                updateNotificationPreference(
+                                    'orderEmailOptIn',
+                                    event.target.checked
+                                )
+                            }
+                            className="accent-primary mt-1 h-5 w-5 shrink-0 cursor-pointer"
+                        />
+                    </label>
+
+                    <label className="flex cursor-pointer items-start justify-between gap-4">
+                        <span>
+                            <span className="text-on-surface block text-sm font-bold">
+                                Discount emails
+                            </span>
+                            <span className="text-outline mt-1 block text-xs">
+                                Receive emails when products or services are
+                                discounted.
+                            </span>
+                        </span>
+                        <input
+                            type="checkbox"
+                            disabled={isLoading || updateEmailPref.isPending}
+                            checked={currentPreferences.discountEmailOptIn}
+                            onChange={(event) =>
+                                updateNotificationPreference(
+                                    'discountEmailOptIn',
+                                    event.target.checked
+                                )
+                            }
+                            className="accent-primary mt-1 h-5 w-5 shrink-0 cursor-pointer"
+                        />
+                    </label>
+
+                    <p className="text-outline text-[11px]">
+                        Preferences are connected to your FreshDrop account.
+                    </p>
                 </section>
 
                 {/* Brand logo illustration banner */}

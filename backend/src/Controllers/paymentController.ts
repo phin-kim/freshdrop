@@ -641,6 +641,45 @@ export async function statusCheck(req: Request, res: Response) {
                 },
             });
             await fulfillOrderAndDispatch(transaction.orderId);
+            const orderData = updatedTransaction.order;
+            if (
+                orderData?.user?.email &&
+                orderData.user.orderEmailOptIn === true
+            ) {
+                const mappedItems = orderData.items.map((item) => {
+                    const storeName =
+                        item.product.storeConfigs?.[0]?.store?.name ||
+                        'Freshdrop Store';
+                    return {
+                        name: item.productName,
+                        storeName: storeName.toUpperCase(),
+                        quantity: item.quantity,
+                        price: Number(item.priceAtPurchase.toFixed(2)),
+                        image: item.product.image,
+                    };
+                });
+                emailService
+                    .sendEmail({
+                        to: orderData.user.email,
+                        templateId: 12,
+                        params: {
+                            customerName: orderData.user.name || 'Customer',
+                            orderNumber: orderData.reference,
+                            orderTotal: Number(
+                                orderData.financials?.totalAmount || 0
+                            ).toFixed(2),
+                            defaultImage:
+                                'https://images.unsplash.com/photo-1542838132-92c53300491e?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80', // A nice grocery placeholder
+                            orderItems: mappedItems,
+                        },
+                    })
+                    .catch((err) =>
+                        log.error('Failed to send order confirmation email', {
+                            data: err,
+                        })
+                    );
+            }
+
             return res.status(200).json({
                 success: true,
                 data: {

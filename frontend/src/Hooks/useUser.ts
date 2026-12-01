@@ -2,11 +2,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import type { Product } from '../../../shared/sharedTypes';
 import { ticketApi, userApi } from '../Library/api';
+import type { UserPreferenceResponse } from '../Pages/Profile';
 import useErrorStore from '../Store/errorStore';
 import useSuccessStore from '../Store/successStore';
 import handleApiError from '../Utils/apiError';
+import createClientLogger from '../Utils/clientLogger';
 import { authClient } from '../lib/auth-client';
 
+const log = createClientLogger('UseUser.ts');
 interface UpdateProfilePayload {
     nameInput?: string;
     emailInput?: string;
@@ -29,6 +32,7 @@ export function useUserSession() {
         staleTime: 1000 * 60 * 5, //5 mins
     });
 }
+
 export function useProducts() {
     return useQuery({
         queryKey: ['products'],
@@ -163,6 +167,26 @@ export function useUpdateTickets() {
         onError: (error) => {
             const setError = useErrorStore.getState().setError;
             handleApiError(error, setError);
+        },
+    });
+}
+export function useUpdatePreferences() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (updatedFields: Partial<UserPreferenceResponse>) => {
+            const response = await userApi.patch(
+                '/user/preferences',
+                updatedFields
+            );
+            return response.data.data;
+        },
+        onSuccess: (data) => {
+            queryClient.setQueryData(['user-preferences'], data);
+        },
+        onError: (error) => {
+            log.error('Failed to save', {
+                data: { error },
+            });
         },
     });
 }

@@ -13,6 +13,8 @@ import {
 import { fetchUserProducts } from '../Controllers/UserControllers/userProducts.js';
 import {
     deleteAccount,
+    getUserPreferences,
+    updateEmailPreferences,
     uploadImage,
     userEmailChange,
     verifyCustomEmailChange,
@@ -78,4 +80,10 @@ userRoute.get(
     '/wallet/transactions/:transactionId',
     authenticate,
     asyncHandler(getTransactionReceipt)
+);
+userRoute.get('/preferences', authenticate, asyncHandler(getUserPreferences));
+userRoute.post(
+    '/preferences',
+    authenticate,
+    asyncHandler(updateEmailPreferences)
 );

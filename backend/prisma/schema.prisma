@@ -491,26 +491,28 @@ model Session {
 }
 
 model User {
-    id            String               @id @default(cuid())
-    name          String?
-    email         String?              @unique
-    emailVerified Boolean              @default(false)
-    image         String?
-    accounts      Account[]
-    sessions      Session[]
-    tickets       SupportTicket[]
-    Order         Order[]
-    transactions  PaymentTransaction[]
-    rider         Rider[]
-    wallet        Wallet[]
-    addresses     SavedAddress[] // One-to-many relation
-    createdAt     DateTime             @default(now())
-    updatedAt     DateTime             @updatedAt
-    role          String               @default("user")
-    banned        Boolean?             @default(false)
-    banReason     String?
-    banExpires    DateTime?
-    notifications Notification[]
+    id                 String               @id @default(cuid())
+    name               String?
+    email              String?              @unique
+    orderEmailOptIn    Boolean              @default(true)
+    discountEmailOptIn Boolean              @default(true)
+    emailVerified      Boolean              @default(false)
+    image              String?
+    accounts           Account[]
+    sessions           Session[]
+    tickets            SupportTicket[]
+    Order              Order[]
+    transactions       PaymentTransaction[]
+    rider              Rider[]
+    wallet             Wallet[]
+    addresses          SavedAddress[] // One-to-many relation
+    createdAt          DateTime             @default(now())
+    updatedAt          DateTime             @updatedAt
+    role               String               @default("user")
+    banned             Boolean?             @default(false)
+    banReason          String?
+    banExpires         DateTime?
+    notifications      Notification[]
 
     twoFactorEnabled     Boolean?    @default(false)
     twoFactorSecret      String?

@@ -208,3 +208,84 @@ export const deleteAccount = async (req: Request, res: Response) => {
         throw AppError.badRequest('Failed to delete account.Please try again');
     }
 };
+export async function getUserPreferences(req: Request, res: Response) {
+    const authReq = req as AuthenticatedRequest;
+    const userId = authReq?.user?.id;
+    if (!userId) {
+        throw AppError.unauthorized('Unauthorized user');
+    }
+    try {
+        const user = await prisma.user.findUnique({
+            where: { id: userId },
+            select: {
+                orderEmailOptIn: true,
+                discountEmailOptIn: true,
+            },
+        });
+        if (!user) {
+            throw AppError.notFound('User not found');
+        }
+        return res.status(200).json({
+            success: true,
+            message: 'Email preference fetched successfully',
+            data: {
+                orderEmailOptIn: user.orderEmailOptIn ?? true,
+                discountEmailOptIn: user?.discountEmailOptIn ?? true,
+            },
+        });
+    } catch (error) {
+        const msg =
+            error instanceof Error
+                ? error.message
+                : 'Unable to fetch preferences';
+        log.error(`Failed fetch preferences: ${msg}`, {
+            data: { error },
+        });
+        throw AppError.badRequest('Unable to fetch preferences');
+    }
+}
+export async function updateEmailPreferences(req: Request, res: Response) {
+    const authReq = req as AuthenticatedRequest;
+    const userId = authReq?.user?.id;
+    if (!userId) {
+        throw AppError.unauthorized('Unauthorized user');
+    }
+    const { orderEmailOptIn, discountEmailOptIn } = req.body;
+    if (orderEmailOptIn === undefined && discountEmailOptIn === undefined) {
+        throw AppError.badRequest('No preferences provided to update');
+    }
+    const dataToUpdate: {
+        orderEmailOptIn?: boolean;
+        discountEmailOptIn?: boolean;
+    } = {};
+    if (typeof orderEmailOptIn === 'boolean') {
+        dataToUpdate.orderEmailOptIn = orderEmailOptIn;
+    }
+    if (typeof discountEmailOptIn === 'boolean') {
+        dataToUpdate.discountEmailOptIn = discountEmailOptIn;
+    }
+    try {
+        const updatedUser = await prisma.user.update({
+            where: { id: userId },
+            data: dataToUpdate,
+            select: {
+                id: true,
+                email: true,
+                orderEmailOptIn: true,
+                discountEmailOptIn: true,
+            },
+        });
+        return res.status(200).json({
+            success: true,
+            message: 'Email preference update successfully',
+            data: updatedUser,
+        });
+    } catch (error) {
+        const msg =
+            error instanceof Error ? error.message : 'Unknown database error';
+        log.error(`Failed to update email preferences ${msg}`, {
+            data: { error },
+        });
+        throw AppError.badRequest('Unable to update preferences at this time');
+    }
+}

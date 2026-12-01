@@ -7,7 +7,7 @@ import type { OrderStatus } from './sharedTypes.js';
  * for the > 3 km mark to 5 km, we charge an additional 40 so if its 3-4km, its 180 from 4-5km its 220
 NB THE CALCULATION ABOVE IS WITH PREVIOUS AMOUNTS
  */
-//base delivery fee = 100
+//base delivery fee = 100->60
 export const BASE_DELIVERY_FEE = 60; //flat charge up to 2km change back to 50(goes directly to riders pocket)
 //export const PER_KM_RATE = 15; //per additional k to handle for fuel/electricity  cost(split between and platform)
 export const ONE_TO_THREE_KM_CHARGE = 20; //20

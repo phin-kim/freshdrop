@@ -28,7 +28,7 @@ const sections: LegalSection[] = [
     {
         title: '5. Contact',
         paragraphs: [
-            'For questions about cookies or your privacy choices, email support@freshdrop.co.ke. This policy should be read with the FreshDrop Privacy Notice.',
+            'For questions about cookies or your privacy choices, email support@freshdop.co.ke. This policy should be read with the FreshDrop Privacy Notice.',
         ],
     },
 ];

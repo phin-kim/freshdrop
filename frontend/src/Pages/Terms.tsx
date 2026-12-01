@@ -61,7 +61,7 @@ const sections: LegalSection[] = [
     {
         title: '8. Changes, complaints, and governing law',
         paragraphs: [
-            'We may update these terms when the service, law, or operating arrangements change. We will provide notice of material changes where required. Contact support@freshdrop.co.ke first so we can investigate a complaint. These terms are governed by the laws of Kenya, subject to any mandatory consumer protection rights and the jurisdiction of Kenyan courts.',
+            'We may update these terms when the service, law, or operating arrangements change. We will provide notice of material changes where required. Contact support@freshdop.co.ke first so we can investigate a complaint. These terms are governed by the laws of Kenya, subject to any mandatory consumer protection rights and the jurisdiction of Kenyan courts.',
         ],
     },
 ];

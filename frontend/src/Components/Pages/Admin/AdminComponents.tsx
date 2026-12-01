@@ -170,6 +170,8 @@ export function EditProductsModal({
                                     <option value="Dairy">Dairy</option>
                                     <option value="Bakery">Bakery</option>
                                     <option value="Household">Household</option>
+                                    <option value="Meats">Meats</option>
+                                    <option value="Cereals">Cereals</option>
                                 </select>
                             </div>
 
@@ -372,7 +374,7 @@ export function EditProductsModal({
                                 />
                                 <span>Seasonal Specials Item</span>
                             </label>
-                            <label className="flex cursor-pointer items-center gap-2 select-none text-red-700">
+                            <label className="flex cursor-pointer items-center gap-2 text-red-700 select-none">
                                 <input
                                     type="checkbox"
                                     name="isOnOffer"
@@ -554,6 +556,8 @@ export function AddProductsModal({
                                     <option value="Dairy">Dairy</option>
                                     <option value="Bakery">Bakery</option>
                                     <option value="Household">Household</option>
+                                    <option value="Meats">Meats</option>
+                                    <option value="Cereals">Cereals</option>
                                 </select>
                             </div>
 
@@ -809,7 +813,7 @@ export function AddProductsModal({
                                 />
                                 <span>Seasonal Specials Item</span>
                             </label>
-                            <label className="flex cursor-pointer items-center gap-2 select-none text-red-700">
+                            <label className="flex cursor-pointer items-center gap-2 text-red-700 select-none">
                                 <input
                                     type="checkbox"
                                     name="isOnOffer"

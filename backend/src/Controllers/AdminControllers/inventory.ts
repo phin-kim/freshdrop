@@ -3,6 +3,7 @@ import type { Request, Response } from 'express';
 
 import type { Product } from '../../../../shared/sharedTypes.js';
 import { prisma } from '../../Config/DB.js';
+import type { AuthenticatedRequest } from '../../Types/auth.js';
 import AppError from '../../Utils/appError.js';
 import createLogger from '../../Utils/logger.js';
 import { StockStatus } from '../../generated/prisma/client.js';
@@ -22,6 +23,7 @@ export async function handleAdminProductSync(
     req: Request,
     res: Response
 ): Promise<Response> {
+    const authReq = req as AuthenticatedRequest;
     const { productData } = req.body;
     const { productId } = req.body as { productId?: string };
 
@@ -88,35 +90,69 @@ export async function handleAdminProductSync(
                   },
               });
         const computedStatus = inStock ? 'IN_STOCK' : 'OUT_OF_STOCK';
-        //sync global hub localization metrics
-        const storeConfig = await prisma.storeProductConfig.upsert({
+        const existingConfig = await prisma.storeProductConfig.findUnique({
             where: {
-                // Targets your composite unique key constraint directly.
-                // ⚠️ If your schema maps the relation using 'productId', match that key name precisely here:
                 storeId_productId: {
                     storeId: targetStore.id,
-                    productId: baseProduct.id, // Employs the authentic ID generated or verified in step one
+                    productId: baseProduct.id,
                 },
             },
-            update: {
-                price: Number(localPrice ?? basePrice),
-                //stock: Number(stock),
-                status: computedStatus,
-            },
-            create: {
-                storeId: targetStore.id,
-                productId: baseProduct.id,
-                price: Number(localPrice ?? basePrice),
-                //stock: Number(stock),
-                status: computedStatus,
+            select: {
+                id: true,
+                price: true,
             },
         });
+        const newPrice = Number(localPrice ?? basePrice);
+        const { storeConfig, priceLog } = await prisma.$transaction(
+            async (tx) => {
+                const storeConfig = await tx.storeProductConfig.upsert({
+                    where: {
+                        // Targets your composite unique key constraint directly.
+                        // ⚠️ If your schema maps the relation using 'productId', match that key name precisely here:
+                        storeId_productId: {
+                            storeId: targetStore.id,
+                            productId: baseProduct.id, // Employs the authentic ID generated or verified in step one
+                        },
+                    },
+                    update: {
+                        price: newPrice,
+                        //stock: Number(stock),
+                        status: computedStatus,
+                    },
+                    create: {
+                        storeId: targetStore.id,
+                        productId: baseProduct.id,
+                        price: newPrice,
+                        //stock: Number(stock),
+                        status: computedStatus,
+                    },
+                });
+                let priceLog = null;
+                if (
+                    existingConfig &&
+                    Number(existingConfig.price) != newPrice
+                ) {
+                    priceLog = await tx.priceLog.create({
+                        data: {
+                            storeProductConfigId: storeConfig.id,
+                            oldPrice: existingConfig.price.toString(),
+                            newPrice: newPrice.toFixed(2),
+                            changedById: authReq.user?.id ?? 'Admin',
+                        },
+                    });
+                }
+                return { storeConfig, priceLog };
+            }
+        );
+        //sync global hub localization metrics
+
         return res.status(200).json({
             success: true,
             message: `Product ${name} synchronized successfully`,
             data: {
                 product: baseProduct,
                 config: storeConfig,
+                priceLog,
             },
         });
     } catch (error) {
@@ -135,11 +171,7 @@ export async function handleAdminProductSync(
                 (error as Record<string, unknown>).meta
             );
         }
-        log.error(
-            'Error in synchronizing the products to db',
 
-            { data: { error } }
-        );
         if (error instanceof AppError) {
             throw error;
         }

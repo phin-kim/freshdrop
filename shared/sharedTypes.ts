@@ -30,7 +30,14 @@ export interface Product {
     name: string;
     storeId: string;
     storeSlug: ProductSource;
-    category: 'Fruits' | 'Vegetables' | 'Dairy' | 'Bakery' | 'Household';
+    category:
+        | 'Fruits'
+        | 'Vegetables'
+        | 'Dairy'
+        | 'Bakery'
+        | 'Household'
+        | 'Cereals'
+        | 'Meats';
     localPrice: number; // in Shillings (sh)
     quantityText: string;
     inStock: boolean;
@@ -56,3 +63,13 @@ export type OrderStatus =
     | 'CANCELLED';
 export type TransactionType = 'TOPUP' | 'REFUND' | 'PURCHASE' | 'WITHDRAWAL';
 export type TransactionStatus = 'PENDING' | 'SUCCESS' | 'FAILED';
+export const categoryTabs = [
+    'All',
+    'Fruits',
+    'Vegetables',
+    'Dairy',
+    'Bakery',
+    'Household',
+    'Meats',
+    'Cereals',
+];

@@ -47,7 +47,7 @@ export default function LegalLayout({
                         {intro}
                     </p>
                     <p className="mt-4 text-xs font-bold tracking-widest text-[#8c877e] uppercase">
-                        Last updated: 8 September 2026
+                        Last updated: 1 December 2026
                     </p>
                 </div>
                 <div className="grid gap-10 lg:grid-cols-[220px_1fr]">

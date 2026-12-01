@@ -4,7 +4,7 @@ const sections: LegalSection[] = [
     {
         title: '1. Who controls your information',
         paragraphs: [
-            'FreshDrop is the platform operator and data controller for information processed to provide the FreshDrop service. For questions, requests, or complaints about personal information, contact support@freshdrop.co.ke. Where a payment provider, map provider, authentication provider, or other independent service processes information under its own responsibility, its privacy notice may also apply.',
+            'FreshDrop is the platform operator and data controller for information processed to provide the FreshDrop service. For questions, requests, or complaints about personal information, contact support@freshdop.co.ke. Where a payment provider, map provider, authentication provider, or other independent service processes information under its own responsibility, its privacy notice may also apply.',
         ],
     },
     {
@@ -15,7 +15,7 @@ const sections: LegalSection[] = [
         bullets: [
             'Account and contact details, profile information, saved addresses, delivery instructions, and authentication records.',
             'Order items, quantities, prices, substitutions, order status, support tickets, notifications, and delivery PIN activity.',
-            'Payment, wallet, transaction, refund, and fraud-prevention information. Full card details should be handled by the relevant payment provider.',
+            'Payment, wallet, transaction, refund, and fraud-prevention information. Payment details should be handled by the relevant payment provider.',
             'Device, browser, IP address, app activity, diagnostics, and approximate or precise location when you choose to enable location services.',
             'Messages, feedback, reviews, and information you provide when contacting Support.',
         ],
@@ -29,7 +29,7 @@ const sections: LegalSection[] = [
     {
         title: '4. Sharing',
         paragraphs: [
-            'We share only what is reasonably necessary with suppliers and hubs involved in your order, the assigned rider, payment and wallet providers, mapping and communications providers, hosting and security providers, customer-support providers, professional advisers, insurers, and public authorities where legally required. We do not sell your personal information. A supplier or rider may receive delivery details needed to complete the order and should use them only for that purpose.',
+            'We share only what is reasonably necessary with suppliers and hubs involved in your order, the assigned rider, payment  providers, mapping and communications providers, hosting and security providers, customer-support providers, professional advisers, insurers, and public authorities where legally required. We do not sell your personal information. A supplier or rider may receive delivery details needed to complete the order and should use them only for that purpose.',
         ],
     },
     {
@@ -47,7 +47,7 @@ const sections: LegalSection[] = [
     {
         title: '7. Your rights and choices',
         paragraphs: [
-            'Subject to applicable law, you may ask to access, correct, delete, restrict, or receive a copy of your information, object to certain uses, withdraw consent where processing relies on consent, and opt out of marketing. Requests can be sent to support@freshdrop.co.ke. We may need to verify your identity and may retain information where the law requires or permits it. You may complain to the Office of the Data Protection Commissioner in Kenya.',
+            'Subject to applicable law, you may ask to access, correct, delete, restrict, or receive a copy of your information, object to certain uses, withdraw consent where processing relies on consent, and opt out of marketing. Requests can be sent to support@freshdop.co.ke. We may need to verify your identity and may retain information where the law requires or permits it. You may complain to the Office of the Data Protection Commissioner in Kenya.',
         ],
     },
     {

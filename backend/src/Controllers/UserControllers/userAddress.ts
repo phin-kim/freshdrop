@@ -10,7 +10,7 @@ export async function fetchAddressDetails(req: Request, res: Response) {
     const authReq = req as AuthenticatedRequest;
     const user = authReq?.user;
     const userId = user?.id;
-
+    if (!userId) throw AppError.unauthorized('Unauthorized user');
     try {
         const savedAddresses = await prisma.savedAddress.findMany({
             where: {
@@ -21,6 +21,9 @@ export async function fetchAddressDetails(req: Request, res: Response) {
                 { createdAt: 'desc' }, // Newest addresses next
             ],
             include: { hubFees: true },
+        });
+        log.debug(`saved addresses for ${userId} `, {
+            data: { savedAddresses },
         });
         return res.status(200).json({
             success: true,

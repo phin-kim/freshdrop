@@ -45,6 +45,8 @@ export default function TabCart() {
     const [isAddingAddress, setIsAddingAddress] = useState(false);
     const defaultAddress =
         savedAddresses.find((a) => a.isDefault) ?? savedAddresses[0];
+    log.debug('Default address', { data: { defaultAddress } });
+    log.debug('Saved addresses', { data: { savedAddresses } });
     const deliveryStoreCoords = useDeliveryStore((state) => state.coords);
     const customerCoordinates = useMemo(() => {
         if (deliveryStoreCoords) return deliveryStoreCoords;
@@ -160,11 +162,7 @@ export default function TabCart() {
         // C. Calculate distance logistics fee mapping our business rule
 
         // D. Calculate final grand total safely
-        const grandTotalDue =
-            subtotal +
-            STRATEGY_SERVICE_FEE +
-            deliveryFee -
-            DISCOUNT_ON_SERVICE_FEE;
+        const grandTotalDue = subtotal + STRATEGY_SERVICE_FEE + deliveryFee;
 
         return {
             subtotal,

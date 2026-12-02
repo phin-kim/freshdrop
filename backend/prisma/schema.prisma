@@ -401,6 +401,7 @@ model SavedAddress {
     deliveryDestination String // General area/street address
     apartmentName       String
     houseNumber         String
+    isActive            Boolean          @default(true)
     landmark            String?
     customerLatitude    Float
     customerLongitude   Float

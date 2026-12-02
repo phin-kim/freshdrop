@@ -28,7 +28,6 @@ import Privacy from './Pages/Privacy';
 import ResetPassword from './Pages/ResetPassword';
 import Terms from './Pages/Terms';
 import { useAddressStore } from './Store/addressStore';
-import { useAuthStore } from './Store/authStore';
 import { useNotificationStore } from './Store/notificationStore';
 import { authClient } from './lib/auth-client';
 
@@ -97,21 +96,23 @@ export default function App() {
     const savedAddresses =
         useAddressStore((state) => state.savedAddresses) || [];
     const fetchAddress = useAddressStore((state) => state.fetchAddress);
-    const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+    const { data: session, isPending } = authClient.useSession();
     const fetchNotifications = useNotificationStore(
         (state) => state.fetchNotifications
     );
 
     useEffect(() => {
-        if (isAuthenticated && savedAddresses?.length === 0) {
-            fetchAddress();
+        // Wait for the session to load, then fetch if we have a user
+        if (!isPending && session?.user && savedAddresses.length === 0) {
+            void fetchAddress();
         }
-    }, [isAuthenticated, savedAddresses.length, fetchAddress]);
+    }, [session, isPending, savedAddresses.length, fetchAddress]);
 
     useEffect(() => {
-        if (!isAuthenticated) return;
-        void fetchNotifications();
-    }, [isAuthenticated, fetchNotifications]);
+        if (!isPending && session?.user) {
+            void fetchNotifications();
+        }
+    }, [session, isPending, fetchNotifications]);
 
     const queryClient = new QueryClient({
         defaultOptions: {

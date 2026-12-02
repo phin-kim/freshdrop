@@ -38,6 +38,9 @@ export const useAddressStore = create<AddressState>((set) => ({
         set({ isLoading: true });
         try {
             const res = await userApi.get('/user/saved-addresses');
+            log.debug('This are the saved Addresses', {
+                data: res.data,
+            });
             set({ savedAddresses: res.data.savedAddresses });
             const defaultAddress =
                 res.data.savedAddresses.find(

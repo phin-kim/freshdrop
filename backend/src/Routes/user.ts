@@ -82,7 +82,7 @@ userRoute.get(
     asyncHandler(getTransactionReceipt)
 );
 userRoute.get('/preferences', authenticate, asyncHandler(getUserPreferences));
-userRoute.post(
+userRoute.patch(
     '/preferences',
     authenticate,
     asyncHandler(updateEmailPreferences)

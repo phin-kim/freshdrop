@@ -4,6 +4,7 @@ import { STRATEGY_SERVICE_FEE } from '../../../shared/constants.js';
 import type { CartItem } from '../../../shared/sharedTypes.js';
 import { prisma } from '../Config/DB.js';
 import { fulfillOrderAndDispatch } from '../Helpers/idempotentOrder.js';
+import emailService from '../Services/emailService.js';
 import { getDrivingDistance } from '../Services/mapboxService.js';
 import { NotificationService } from '../Services/notificationService.js';
 import PayheroService from '../Services/paymentService.js';
@@ -637,7 +638,29 @@ export async function statusCheck(req: Request, res: Response) {
                 where: { reference },
                 data: {
                     status: status.status,
+
                     completedAt: new Date(),
+                },
+                include: {
+                    order: {
+                        include: {
+                            user: true,
+                            financials: true,
+                            items: {
+                                include: {
+                                    product: {
+                                        include: {
+                                            storeConfigs: {
+                                                include: {
+                                                    store: true,
+                                                },
+                                            },
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                    },
                 },
             });
             await fulfillOrderAndDispatch(transaction.orderId);

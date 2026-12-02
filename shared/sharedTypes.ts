@@ -56,3 +56,13 @@ export type OrderStatus =
     | 'CANCELLED';
 export type TransactionType = 'TOPUP' | 'REFUND' | 'PURCHASE' | 'WITHDRAWAL';
 export type TransactionStatus = 'PENDING' | 'SUCCESS' | 'FAILED';
+export const categoryTabs = [
+    'All Items',
+    'Fruits',
+    'Vegetables',
+    'Dairy',
+    'Bakery',
+    'Household',
+    'Cereals',
+    'Meats',
+];

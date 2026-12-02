@@ -8,12 +8,12 @@ import type { OrderStatus } from './sharedTypes.js';
 NB THE CALCULATION ABOVE IS WITH PREVIOUS AMOUNTS
  */
 //base delivery fee = 100->60
-export const BASE_DELIVERY_FEE = 60; //flat charge up to 2km change back to 50(goes directly to riders pocket)
+export const BASE_DELIVERY_FEE = 0.1; //flat charge up to 2km change back to 50(goes directly to riders pocket)
 //export const PER_KM_RATE = 15; //per additional k to handle for fuel/electricity  cost(split between and platform)
 export const ONE_TO_THREE_KM_CHARGE = 20; //20
-export const THREE_TO_FIVE_KM_CHARGE = 25; //40->30->25
-export const TWO_STOP_SURCHARGE = 20; //goes to rider and platform 30->20
-export const STRATEGY_SERVICE_FEE = 35; //change back to 35
+export const THREE_TO_FIVE_KM_CHARGE = 0.1; //40->30->25
+export const TWO_STOP_SURCHARGE = 0.1; //goes to rider and platform 30->20
+export const STRATEGY_SERVICE_FEE = 0.1; //change back to 35
 export const DISCOUNT_ON_SERVICE_FEE = 15;
 export const THREE_STOP_SURCHARGE = 30; //goes to rider and platform 60->40->30
 export const MULTI_STORE_PLATFORM_RATE = 0.3;

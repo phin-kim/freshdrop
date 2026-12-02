@@ -351,14 +351,7 @@ export default function TabDiscovery() {
             return true;
         });
     }, [userHub]);
-    const categoryTabs = [
-        'All Items',
-        'Fruits',
-        'Vegetables',
-        'Dairy',
-        'Bakery',
-        'Household',
-    ];
+
     const storeCounts = useMemo(() => {
         const counts: Record<StoreId, number> = {
             QUICKMART_MACHAKOS: 0,
@@ -992,7 +985,7 @@ export default function TabDiscovery() {
                         </button>
                     ) : (
                         <p className="rounded-full bg-slate-100 px-4 py-2 text-xs font-semibold text-slate-400 italic">
-                            You've explored all our farm-fresh products!
+                            You've reached the end!
                         </p>
                     )}
                 </div>

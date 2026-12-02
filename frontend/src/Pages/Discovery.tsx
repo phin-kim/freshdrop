@@ -4,6 +4,7 @@ import { MdAdd, MdFilterList, MdSearch } from 'react-icons/md';
 
 import type { StoreConfigItem } from '../../../shared/sharedTypes';
 import type { ProductSource } from '../../../shared/sharedTypes';
+import { categoryTabs } from '../../../shared/sharedTypes';
 import { SEO } from '../Components/Others/SEO';
 import { useMachakosDeliveryEstimates } from '../Hooks/machakosDeliveryEstimates';
 import { adminAPI } from '../Library/api';
@@ -123,7 +124,7 @@ const STORE_OPTIONS: StoreOption[] = [
         image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR0i3GLqH23ClCnFk33b5y6DVBjChOLniznYlxAN0-L_A&s=10',
         description:
             'Fresh bakery baguettes & croissants baked hourly, hot rotisserie deli chicken, pre-washed tossed salads, pasteurized milk bottles & cold-pressed juices.',
-        deliveryTime: '15–25 mins',
+        deliveryTime: '15-25 mins',
         rating: 4.8,
         ordersCount: '1.4k+ orders',
         accentBg: 'bg-red-600',
@@ -145,7 +146,7 @@ const STORE_OPTIONS: StoreOption[] = [
         image: 'https://res.cloudinary.com/dig44nwql/image/upload/v1793792243/tamu_whole_salers.jpg',
         description:
             'Bulk wholesale goods in Machakos. Get the best prices on bulk groceries, wholesale cereals, and pantry essentials.',
-        deliveryTime: '25–40 mins',
+        deliveryTime: '25-40 mins',
         rating: 4.3,
         ordersCount: 'New', // Change this if you want a fake count like '100+ orders'
         accentBg: 'bg-orange-600', // Added an orange accent, change if you prefer another color
@@ -162,7 +163,7 @@ const STORE_OPTIONS: StoreOption[] = [
         image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTv5nvrQwE0G8No_VQVOqzfR85sFHr8WJyQ4pkdWUqNGw&s=10',
         description:
             'Kenya’s premier retail chain. Prime butchery beef steaks, dairy pouches, 2kg unga/rice bags, pure cooking oil, cheddar cheese & packaged kitchen groceries.',
-        deliveryTime: '25–40 mins',
+        deliveryTime: '25-40 mins',
         rating: 4.9,
         ordersCount: '3.1k+ orders',
         accentBg: 'bg-blue-600',
@@ -184,7 +185,7 @@ const STORE_OPTIONS: StoreOption[] = [
         image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT9ys0t-yA2GkurxH7hQVJot6HIVpFUrGzTI1WWXDQP2g&s=10',
         description:
             'Direct open-air farm stalls and mama mboga traders. Farm-gate prices on huge sukuma wiki bunches, fresh spinach, ripe tomatoes in tenga baskets, avocados & tubers.',
-        deliveryTime: '20–35 mins',
+        deliveryTime: '20-35 mins',
         rating: 4.9,
         ordersCount: '2.8k+ orders',
         accentBg: 'bg-[#006e1c]',

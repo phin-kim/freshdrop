@@ -1,9 +1,9 @@
 import cron from 'node-cron';
 import { Telegraf } from 'telegraf';
 
-import { prisma } from '../Config/DB';
-import { dispatchOrderToGroup } from '../Services/telegramService';
-import createLogger from '../Utils/logger';
+import { prisma } from '../Config/DB.js';
+import { dispatchOrderToGroup } from '../Services/telegramService.js';
+import createLogger from '../Utils/logger.js';
 
 const log = createLogger('staleOrders.ts');
 

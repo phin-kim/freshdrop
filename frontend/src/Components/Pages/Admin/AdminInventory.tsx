@@ -21,7 +21,11 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 
-import type { Product, ProductSource } from '../../../../../shared/sharedTypes';
+import {
+    type Product,
+    type ProductSource,
+    categoryTabs,
+} from '../../../../../shared/sharedTypes';
 import {
     STORE_LOCATION_PRESETS,
     hubForStore,
@@ -182,13 +186,13 @@ export default function AdminProductCatalog() {
             storeSlug: 'MACHAKOS_OPEN_MARKET', // Default
             hubSlug: 'machakos',
             localPrice: 150,
-            quantityText: '1kg, packet',
+            quantityText: '1kg, Packet',
             category: 'Vegetables',
             basePrice: 120,
             stock: 1,
             inStock: true,
             image: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80&w=400',
-            isOrganic: true,
+            isOrganic: false,
             isSeasonal: false,
             isOnOffer: false,
         });
@@ -666,14 +670,7 @@ export default function AdminProductCatalog() {
 
                 {/* Category Tabs */}
                 <div className="flex w-full flex-wrap gap-2.5 md:w-auto">
-                    {[
-                        'All',
-                        'Fruits',
-                        'Vegetables',
-                        'Dairy',
-                        'Bakery',
-                        'Household',
-                    ].map((cat) => (
+                    {categoryTabs.map((cat) => (
                         <button
                             key={cat}
                             onClick={() => {
@@ -992,6 +989,8 @@ export default function AdminProductCatalog() {
                                 <option value={5}>5 items</option>
                                 <option value={10}>10 items</option>
                                 <option value={25}>25 items</option>
+                                <option value={50}>50 items</option>
+                                <option value={100}>100 items</option>
                             </select>
                         </div>
 

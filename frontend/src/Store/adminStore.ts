@@ -29,7 +29,7 @@ const initialFormState: Omit<Product, 'id'> = {
     category: 'Vegetables',
     sourcingType: 'OPEN_MARKET',
     storeId: '',
-    storeSlug: 'OPEN_MARKET',
+    storeSlug: 'MACHAKOS_OPEN_MARKET',
     basePrice: 0,
     image: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80&w=400',
     hubSlug: 'machakos',

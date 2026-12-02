@@ -220,7 +220,7 @@ export async function handleScrapperPriceSync(req: Request, res: Response) {
                             storeProductConfigId: update.storeProductConfigId,
                             oldPrice: update.oldPrice.toFixed(2),
                             newPrice: update.newPrice.toFixed(2),
-                            changedById: null,
+                            changedById: 'Scraper',
                         },
                     })
                 );

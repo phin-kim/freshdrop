@@ -10,13 +10,13 @@ import {
     PlusCircle,
     Receipt,
     Search,
-    SendHorizontal,
+    //SendHorizontal,
     ShieldCheck,
     Sparkles,
     Wallet,
     XCircle,
 } from 'lucide-react';
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import type {
     TransactionStatus,
@@ -38,7 +38,8 @@ interface WalletTransactionResponse {
 }
 
 export default function TabWallet() {
-    const { setIsTopUpModalOpen, withdrawFromWallet } = useWalletStore();
+    // withdrawFromWallet
+    const { setIsTopUpModalOpen } = useWalletStore();
     const {
         data: walletDashboard,
         isError: isDashboardError,
@@ -88,11 +89,11 @@ export default function TabWallet() {
     const [copiedRef, setCopiedRef] = useState<string | null>(null);
 
     // Withdrawal modal state
-    const [isWithdrawModalOpen, setIsWithdrawModalOpen] =
-        useState<boolean>(false);
-    const [withdrawAmount, setWithdrawAmount] = useState<string>('500');
-    const [withdrawPhone, setWithdrawPhone] = useState<string>('0712 345 678');
-    const [isWithdrawing, setIsWithdrawing] = useState<boolean>(false);
+    // const [isWithdrawModalOpen, setIsWithdrawModalOpen] =
+    //     useState<boolean>(false);
+    // const [withdrawAmount, setWithdrawAmount] = useState<string>('500');
+    // const [withdrawPhone, setWithdrawPhone] = useState<string>('0712 345 678');
+    // const [isWithdrawing, setIsWithdrawing] = useState<boolean>(false);
 
     // Copy reference code helper
     const handleCopy = (text: string) => {
@@ -148,7 +149,7 @@ export default function TabWallet() {
     }
 
     // Process withdrawal
-    const handleProcessWithdrawal = (e: React.FormEvent) => {
+    /*const handleProcessWithdrawal = (e: React.FormEvent) => {
         e.preventDefault();
         const amt = parseFloat(withdrawAmount);
         if (isNaN(amt) || amt <= 0) return;
@@ -160,7 +161,7 @@ export default function TabWallet() {
             setIsWithdrawing(false);
             setIsWithdrawModalOpen(false);
         }, 1200);
-    };
+    };*/
 
     // Helper for Type styling
     const getTypeBadge = (type: TransactionType) => {
@@ -186,13 +187,13 @@ export default function TabWallet() {
                         PURCHASE
                     </span>
                 );
-            case 'WITHDRAWAL':
+            /*case 'WITHDRAWAL':
                 return (
                     <span className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-black tracking-wider text-amber-700 uppercase">
                         <SendHorizontal className="h-3 w-3 text-amber-600" />
                         WITHDRAWAL
                     </span>
-                );
+                );*/
             default:
                 return null;
         }
@@ -253,14 +254,14 @@ export default function TabWallet() {
 
                 {/* Header Actions */}
                 <div className="flex flex-wrap items-center gap-3">
-                    <button
+                    {/*<button
                         onClick={() => setIsWithdrawModalOpen(true)}
                         className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2.5 text-xs font-bold text-slate-700 shadow-sm transition-colors hover:bg-slate-200"
                     >
                         <SendHorizontal className="h-3.5 w-3.5" />
                         <span>Withdraw to M-Pesa</span>
                     </button>
-
+*/}
                     <button
                         onClick={() => setIsTopUpModalOpen(true)}
                         className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#006e1c] px-5 py-2.5 text-xs font-extrabold tracking-wider text-white shadow-md transition-all hover:bg-emerald-800 hover:shadow-lg"
@@ -408,7 +409,7 @@ export default function TabWallet() {
                     <Receipt className="h-4 w-4 text-emerald-700" />
                     <span>Wallet Transactions Breakdown</span>
                 </div>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     <div className="space-y-1 rounded-xl border border-slate-200 bg-white p-3 text-xs">
                         <div className="flex items-center justify-between">
                             <span className="font-black text-[#006e1c]">
@@ -453,7 +454,7 @@ export default function TabWallet() {
                         </p>
                     </div>
 
-                    <div className="space-y-1 rounded-xl border border-slate-200 bg-white p-3 text-xs">
+                    {/* <div className="space-y-1 rounded-xl border border-slate-200 bg-white p-3 text-xs">
                         <div className="flex items-center justify-between">
                             <span className="font-black text-amber-700">
                                 WITHDRAWAL
@@ -465,7 +466,7 @@ export default function TabWallet() {
                         <p className="text-[11px] leading-tight font-medium text-slate-600">
                             Payout to customer M-Pesa account.
                         </p>
-                    </div>
+                    </div> */}
                 </div>
             </div>
 
@@ -508,13 +509,7 @@ export default function TabWallet() {
 
                         {/* Type Filter Dropdown / Pills */}
                         <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-slate-50 p-1">
-                            {[
-                                'ALL',
-                                'TOPUP',
-                                'REFUND',
-                                'PURCHASE',
-                                'WITHDRAWAL',
-                            ].map((t) => (
+                            {['ALL', 'TOPUP', 'REFUND', 'PURCHASE'].map((t) => (
                                 <button
                                     key={t}
                                     onClick={() => setSelectedType(t)}
@@ -922,7 +917,7 @@ export default function TabWallet() {
                 </div>
             )}
 
-            {/* Withdraw Modal */}
+            {/* Withdraw Modal 
             {isWithdrawModalOpen && (
                 <div className="animate-fadeIn fixed inset-0 z-100 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
                     <div
@@ -1023,7 +1018,7 @@ export default function TabWallet() {
                         </form>
                     </div>
                 </div>
-            )}
+            )}*/}
         </div>
     );
 }

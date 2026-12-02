@@ -111,7 +111,7 @@ export async function createRider(
         const activationTokenHash = createHash('sha256')
             .update(activationToken)
             .digest('hex');
-        const activationTokenExpiresAt = new Date(Date.now() + 1 * 60 * 1000);
+        const activationTokenExpiresAt = new Date(Date.now() + 24 * 60 * 1000);
         //create the user via better auth server side api
         // const response = await auth.api.createUser({
         //     body: {

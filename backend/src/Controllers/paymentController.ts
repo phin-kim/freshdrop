@@ -663,6 +663,7 @@ export async function statusCheck(req: Request, res: Response) {
                     },
                 },
             });
+
             await fulfillOrderAndDispatch(transaction.orderId);
             const orderData = updatedTransaction.order;
             if (

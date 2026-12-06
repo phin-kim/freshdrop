@@ -199,6 +199,7 @@ export default function App() {
                                 />
                             </Route>
                             <Route element={<ProtectedRoutes />}>
+                                <Route path="/admin" element={<Admin />} />
                                 <Route element={<AppLayout />}>
                                     <Route path="/cart" element={<Cart />} />
                                     <Route
@@ -209,7 +210,6 @@ export default function App() {
                                         path="/rider"
                                         element={<RiderDashboard />}
                                     />
-                                    <Route path="/admin" element={<Admin />} />
                                     <Route
                                         path="/profile"
                                         element={<Profile />}

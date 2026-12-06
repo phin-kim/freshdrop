@@ -6,15 +6,17 @@ import {
     ShoppingBag,
     Store,
     Truck,
+    UsersRound,
 } from 'lucide-react';
-import { useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { Navigate, useSearchParams } from 'react-router';
 
 import AdminAnalytics from '../Components/Pages/Admin/AdminAnalytics';
 import AdminProductCatalog from '../Components/Pages/Admin/AdminInventory';
 import AdminOrders from '../Components/Pages/Admin/AdminOrders';
 import AdminRiders from '../Components/Pages/Admin/AdminRiders';
 import AdminTickets from '../Components/Pages/Admin/AdminTickets';
+import AdminUsers from '../Components/Pages/Admin/AdminUsers';
+import { useUserSession } from '../Hooks/useUser';
 
 export type AdminSection =
     | 'inventory'
@@ -22,15 +24,11 @@ export type AdminSection =
     | 'orders'
     | 'tickets'
     | 'riders'
-    | 'analytics';
+    | 'analytics'
+    | 'users';
 export default function Admin() {
     const [searchParams, setSearchParams] = useSearchParams();
-    //const { products, merchants, orders, riders } = useStore();
-
-    const initialSection =
-        (searchParams.get('section') as AdminSection) || 'inventory';
-
-    useState<AdminSection>(initialSection);
+    const { data: user, isPending } = useUserSession();
 
     const VALID_SECTIONS: AdminSection[] = [
         'inventory',
@@ -39,9 +37,9 @@ export default function Admin() {
         'riders',
         'tickets',
         'analytics',
+        'users',
     ];
 
-    // Derive activeSection directly in the render body
     const secParam = searchParams.get('section') as AdminSection | null;
     const activeSection: AdminSection =
         secParam && VALID_SECTIONS.includes(secParam) ? secParam : 'inventory';
@@ -49,9 +47,18 @@ export default function Admin() {
     const handleSelectSection = (section: AdminSection) => {
         setSearchParams({ section });
     };
-    const quickmartCount = 10;
-    const naivasCount = 12;
-    const openmarketCount = 15;
+
+    if (isPending) {
+        return (
+            <div className="p-8 text-center text-sm text-slate-500">
+                Loading admin workspace…
+            </div>
+        );
+    }
+    if (user?.role !== 'admin') {
+        return <Navigate to="/" replace />;
+    }
+
     return (
         <div
             id="admin-main-page"
@@ -78,51 +85,8 @@ export default function Admin() {
                         </p>
                     </div>
 
-                    <div className="flex shrink-0 flex-wrap items-center gap-2">
-                        {/* Quickmart pill */}
-                        <div className="flex items-center gap-1.5 rounded-xl border border-red-500/30 bg-stone-800/90 px-3 py-1.5 text-xs">
-                            <img
-                                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR0i3GLqH23ClCnFk33b5y6DVBjChOLniznYlxAN0-L_A&s=10"
-                                alt="Quickmart"
-                                className="h-4 w-4 rounded-full object-cover"
-                            />
-                            <span className="font-bold text-red-300">
-                                Quickmart:
-                            </span>
-                            <span className="font-mono font-bold text-white">
-                                {quickmartCount}
-                            </span>
-                        </div>
-
-                        {/* Naivas pill */}
-                        <div className="flex items-center gap-1.5 rounded-xl border border-blue-500/30 bg-stone-800/90 px-3 py-1.5 text-xs">
-                            <img
-                                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTv5nvrQwE0G8No_VQVOqzfR85sFHr8WJyQ4pkdWUqNGw&s=10"
-                                alt="Naivas"
-                                className="h-4 w-4 rounded-full object-cover"
-                            />
-                            <span className="font-bold text-blue-300">
-                                Naivas:
-                            </span>
-                            <span className="font-mono font-bold text-white">
-                                {naivasCount}
-                            </span>
-                        </div>
-
-                        {/* Open Market pill */}
-                        <div className="flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-stone-800/90 px-3 py-1.5 text-xs">
-                            <img
-                                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT9ys0t-yA2GkurxH7hQVJot6HIVpFUrGzTI1WWXDQP2g&s=10"
-                                alt="Open Market"
-                                className="h-4 w-4 rounded-full object-cover"
-                            />
-                            <span className="font-bold text-emerald-300">
-                                Open Market:
-                            </span>
-                            <span className="font-mono font-bold text-white">
-                                {openmarketCount}
-                            </span>
-                        </div>
+                    <div className="shrink-0 rounded-xl border border-stone-700 bg-stone-800/90 px-3 py-2 text-xs font-semibold text-stone-200">
+                        Admin workspace
                     </div>
                 </div>
 
@@ -238,7 +202,7 @@ export default function Admin() {
                         <BarChart3 className="h-4 w-4" />
                         <span>Analytics & Reports</span>
                         <span className="rounded border border-amber-400/30 bg-amber-400/20 px-1.5 py-0.5 font-mono text-[10px] text-amber-300">
-                            Recharts
+                            Rebates
                         </span>
                     </button>
                     {/*Support and tickets */}
@@ -263,6 +227,17 @@ export default function Admin() {
               </span>
             )}*/}
                     </button>
+                  <button
+                      onClick={() => handleSelectSection('users')}
+                      className={`flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold whitespace-nowrap transition ${
+                          activeSection === 'users'
+                              ? 'bg-emerald-600 text-white shadow-md'
+                              : 'text-stone-300 hover:bg-stone-800/80 hover:text-white'
+                      }`}
+                  >
+                      <UsersRound className="h-4 w-4" />
+                      <span>User Management</span>
+                  </button>
                 </div>
             </div>
             <div className="transition-all duration-200">
@@ -272,8 +247,12 @@ export default function Admin() {
                 {activeSection === 'orders' && <AdminOrders />}
                 {activeSection === 'analytics' && <AdminAnalytics />}
                 {activeSection === 'tickets' && <AdminTickets />}
-                {/* {activeSection === 'merchants' && <AdminMerchants />}
-                {activeSection === 'orders' && <AdminOrders />}*/}
+                {activeSection === 'users' && <AdminUsers />}
+                {activeSection === 'merchants' && (
+                    <div className="rounded-2xl border border-slate-200 bg-white p-8 text-sm text-slate-600">
+                        Merchant and farm management is not available yet.
+                    </div>
+                )}
             </div>
         </div>
     );

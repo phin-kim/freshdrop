@@ -180,6 +180,13 @@ export default function TabWallet() {
                         REFUND
                     </span>
                 );
+            case 'ADMIN_CREDIT':
+                return (
+                    <span className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-black tracking-wider text-emerald-800 uppercase">
+                        <Sparkles className="h-3 w-3 text-emerald-700" />
+                        PLATFORM CREDIT
+                    </span>
+                );
             case 'PURCHASE':
                 return (
                     <span className="inline-flex items-center gap-1 rounded-md border border-purple-200 bg-purple-50 px-2.5 py-1 text-[11px] font-black tracking-wider text-purple-700 uppercase">
@@ -409,7 +416,7 @@ export default function TabWallet() {
                     <Receipt className="h-4 w-4 text-emerald-700" />
                     <span>Wallet Transactions Breakdown</span>
                 </div>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                     <div className="space-y-1 rounded-xl border border-slate-200 bg-white p-3 text-xs">
                         <div className="flex items-center justify-between">
                             <span className="font-black text-[#006e1c]">
@@ -451,6 +458,21 @@ export default function TabWallet() {
                         <p className="text-[11px] leading-tight font-medium text-slate-600">
                             Subtracted when paying for an order using wallet
                             balance.
+                        </p>
+                    </div>
+
+                    <div className="space-y-1 rounded-xl border border-emerald-200 bg-white p-3 text-xs">
+                        <div className="flex items-center justify-between">
+                            <span className="font-black text-emerald-800">
+                                PLATFORM CREDIT
+                            </span>
+                            <span className="font-mono text-[10px] text-slate-400">
+                                CREDIT
+                            </span>
+                        </div>
+                        <p className="text-[11px] leading-tight font-medium text-slate-600">
+                            Added by FreshDrop support or an administrator. The
+                            reason is included in the transaction note.
                         </p>
                     </div>
 
@@ -509,7 +531,13 @@ export default function TabWallet() {
 
                         {/* Type Filter Dropdown / Pills */}
                         <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-slate-50 p-1">
-                            {['ALL', 'TOPUP', 'REFUND', 'PURCHASE'].map((t) => (
+                            {[
+                                'ALL',
+                                'TOPUP',
+                                'REFUND',
+                                'PURCHASE',
+                                'ADMIN_CREDIT',
+                            ].map((t) => (
                                 <button
                                     key={t}
                                     onClick={() => setSelectedType(t)}
@@ -590,7 +618,8 @@ export default function TabWallet() {
                                 {filteredTransactions.map((tx) => {
                                     const isCredit =
                                         tx.type === 'TOPUP' ||
-                                        tx.type === 'REFUND';
+                                        tx.type === 'REFUND' ||
+                                        tx.type === 'ADMIN_CREDIT';
                                     return (
                                         <tr
                                             key={tx.id}
@@ -815,7 +844,8 @@ export default function TabWallet() {
                             </div>
                             <h3 className="mt-2 text-2xl font-black text-white">
                                 {selectedTransaction.type === 'TOPUP' ||
-                                selectedTransaction.type === 'REFUND'
+                                selectedTransaction.type === 'REFUND' ||
+                                selectedTransaction.type === 'ADMIN_CREDIT'
                                     ? '+'
                                     : '-'}
                                 KSh{' '}

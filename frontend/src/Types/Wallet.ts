@@ -10,6 +10,7 @@ export interface WalletTransaction {
     status: TransactionStatus;
     reference?: string;
     description?: string;
+    creditedById?: string;
     createdAt: string;
     orderId?: string;
     paymentMethod?: string;

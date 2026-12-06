@@ -1,18 +1,21 @@
-/*import type{ NextFunction, Request, Response } from 'express';
-import type { AuthenticatedRequest } from '../Types/auth';
+import type { RequestHandler } from 'express';
 
-export const verifyRole = (allowedRoles: string[]) => {
-    return (req: Request, res: Response, next: NextFunction): void => {
-        const authReq = req as AuthenticatedRequest
-        const user = authReq.user; // Attached by your existing JWT verification middleware
+import type { AuthenticatedRequest } from '../Types/auth.js';
+import AppError from '../Utils/appError.js';
 
-        if (!user || !allowedRoles.includes(user.role)) {
-            res.status(403).json({
-                success: false,
-                message: 'Access denied: Insufficient permissions.',
-            });
+export const verifyRole = (allowedRoles: string[]): RequestHandler => {
+    return (req, _res, next): void => {
+        const user = (req as AuthenticatedRequest).user;
+
+        if (!user) {
+            next(AppError.unauthorized('Authentication is required'));
             return;
         }
+        if (!user.role || !allowedRoles.includes(user.role)) {
+            next(AppError.forbidden('Access denied: insufficient permissions'));
+            return;
+        }
+
         next();
     };
-};*/
+};

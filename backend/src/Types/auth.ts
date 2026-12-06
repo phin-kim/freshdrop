@@ -6,6 +6,7 @@ export interface BetterAuthUser {
     emailVerified: boolean;
     name: string;
     image?: string | null;
+    role?: string | null;
     createdAt: Date;
     updatedAt: Date;
     [key: string]: unknown;

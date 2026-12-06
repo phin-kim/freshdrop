@@ -25,9 +25,24 @@ import {
     getTickets,
     updateTicketResolution,
 } from '../Controllers/AdminControllers/tickets.js';
+import {
+    banAdminUser,
+    creditUserWallet,
+    getAdminUsers,
+    unbanAdminUser,
+} from '../Controllers/AdminControllers/users.js';
 import asyncHandler from '../Middleware/asyncHandler.js';
+import authenticate from '../Middleware/authenticate.js';
+import { verifyRole } from '../Middleware/verifyRole.js';
 
 export const adminRoute: Router = Router();
+adminRoute.use(authenticate, verifyRole(['admin']));
+
+adminRoute.get('/users', asyncHandler(getAdminUsers));
+adminRoute.patch('/users/:id/credit', asyncHandler(creditUserWallet));
+adminRoute.patch('/users/:id/ban', asyncHandler(banAdminUser));
+adminRoute.patch('/users/:id/unban', asyncHandler(unbanAdminUser));
+
 adminRoute.post('/products/sync', asyncHandler(handleAdminProductSync));
 adminRoute.patch(
     '/products/toggle-status',

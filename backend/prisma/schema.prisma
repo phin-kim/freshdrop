@@ -27,6 +27,7 @@ enum TransactionType {
     REFUND // Added automatically when an item is dropped from an order
     PURCHASE // Subtracted when paying for an order using wallet balance
     WITHDRAWAL // Reserved for the future M-Pesa B2C off-ramp feature
+    ADMIN_CREDIT // Credited by an administrator
 }
 
 enum TransactionStatus {
@@ -377,6 +378,8 @@ model WalletTransaction {
     id                String            @id @default(uuid())
     walletId          String
     wallet            Wallet            @relation(fields: [walletId], references: [id])
+    creditedById      String?
+    creditedBy        User?             @relation("WalletTransactionCreditedBy", fields: [creditedById], references: [id], onDelete: SetNull)
     amount            Float
     type              TransactionType
     status            TransactionStatus @default(SUCCESS)
@@ -506,6 +509,7 @@ model User {
     transactions       PaymentTransaction[]
     rider              Rider[]
     wallet             Wallet[]
+    walletCredits      WalletTransaction[] @relation("WalletTransactionCreditedBy")
     addresses          SavedAddress[] // One-to-many relation
     createdAt          DateTime             @default(now())
     updatedAt          DateTime             @updatedAt

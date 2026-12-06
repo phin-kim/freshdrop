@@ -294,3 +294,95 @@ export function useDeleteRider() {
         },
     });
 }
+
+export function useCreditAdminUserWallet() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async ({
+            userId,
+            amount,
+            reason,
+        }: {
+            userId: string;
+            amount: number;
+            reason: string;
+        }) => {
+            const response = await adminAPI.patch(
+                `/admin/users/${userId}/credit`,
+                { amount, reason }
+            );
+            return response.data;
+        },
+        onSuccess: async () => {
+            await Promise.all([
+                queryClient.invalidateQueries({ queryKey: ['admin-users'] }),
+                queryClient.invalidateQueries({
+                    queryKey: ['wallet-dashboard'],
+                }),
+                queryClient.invalidateQueries({
+                    queryKey: ['wallet-transactions'],
+                }),
+            ]);
+            useSuccessStore
+                .getState()
+                .setSuccess('Wallet credited successfully');
+        },
+        onError: (error) => {
+            const setError = useErrorStore.getState().setError;
+            handleApiError(error, setError);
+        },
+    });
+}
+
+export function useBanAdminUser() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async ({
+            userId,
+            reason,
+        }: {
+            userId: string;
+            reason: string;
+        }) => {
+            const response = await adminAPI.patch(
+                `/admin/users/${userId}/ban`,
+                { reason }
+            );
+            return response.data;
+        },
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({
+                queryKey: ['admin-users'],
+            });
+            useSuccessStore.getState().setSuccess('User banned successfully');
+        },
+        onError: (error) => {
+            const setError = useErrorStore.getState().setError;
+            handleApiError(error, setError);
+        },
+    });
+}
+
+export function useUnbanAdminUser() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async ({ userId }: { userId: string }) => {
+            const response = await adminAPI.patch(
+                `/admin/users/${userId}/unban`
+            );
+            return response.data;
+        },
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({
+                queryKey: ['admin-users'],
+            });
+            useSuccessStore
+                .getState()
+                .setSuccess('User access restored successfully');
+        },
+        onError: (error) => {
+            const setError = useErrorStore.getState().setError;
+            handleApiError(error, setError);
+        },
+    });
+}

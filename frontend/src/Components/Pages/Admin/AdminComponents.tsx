@@ -559,6 +559,7 @@ export function AddProductsModal({
                                     <option value="Meats">Meats</option>
                                     <option value="Cereals">Cereals</option>
                                     <option value="Drinks">Drinks</option>
+                                    <option value="Spices">Spices</option>
                                 </select>
                             </div>
 

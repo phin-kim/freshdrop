@@ -250,9 +250,10 @@ export async function assignRiderToOrder(
                         `👤 <b>Customer:</b> ${customerName}\n` +
                         `📞 <b>Customer Phone:</b> ${order.user?.email || 'Not provided'}\n\n` +
                         `📍 <b>Delivery Address:</b>\n${order.deliveryDestination || 'Address not specified'}\n\n` +
-                        `🔑 <b>Delivery PIN:</b> <code>${order.deliveryPin || '****'}</code>\n\n` +
-                        //`💰 <b>Order Total:</b> KSh ${order.subtotal.toLocaleString()}\n` +
-                        `💵 <b>Your Payout:</b> KSh ${Number(order.financials?.riderPayout || 0).toFixed(2)}\n\n` +
+                        +(
+                            //`💰 <b>Order Total:</b> KSh ${order.subtotal.toLocaleString()}\n` +
+                            `💵 <b>Your Payout:</b> KSh ${Number(order.financials?.riderPayout || 0).toFixed(2)}\n\n`
+                        ) +
                         `🗺️ <b>GPS Location:</b> https://maps.google.com/?q=${order.customerLatitude},${order.customerLongitude}`,
                     {
                         parse_mode: 'HTML',

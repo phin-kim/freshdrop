@@ -1,6 +1,7 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { MdAdd, MdFilterList, MdSearch } from 'react-icons/md';
+import { useLocation } from 'react-router';
 
 import type { StoreConfigItem } from '../../../shared/sharedTypes';
 import type { ProductSource } from '../../../shared/sharedTypes';
@@ -38,7 +39,7 @@ const fetchStorefrontProducts = async ({
 }: FetchProductsParams) => {
     const params = new URLSearchParams();
     if (pageParam) params.append('cursor', pageParam);
-    params.append('limit', '50');
+    params.append('limit', '70');
     if (hubId) params.append('hubId', hubId);
     if (storeSlug && storeSlug !== 'all') params.append('storeSlug', storeSlug);
     if (hubSlug && hubSlug !== 'all') params.append('hubSlug', hubSlug);
@@ -236,6 +237,7 @@ export default function TabDiscovery() {
     const [isSwitchingStore, setIsSwitchingStore] = useState(false);
     const [selectedStore, setSelectedStore] = useState('');
     const productsGridRef = useRef<HTMLDivElement>(null);
+    const location = useLocation();
     // const { data: session,  } = authClient.useSession();
 
     const setError = useErrorStore((state) => state.setError);
@@ -330,7 +332,12 @@ export default function TabDiscovery() {
         (state) => state.setSelectedCategory
     );
     const [sortBy, setSortBy] = useState('Price: Low to High');
-
+    useEffect(() => {
+        const incoming = location.state?.category;
+        if (incoming) {
+            setSelectedCategory(incoming);
+        }
+    }, [location.state, setSelectedCategory]);
     const availableStores = useMemo(() => {
         if (userHub === 'all') return STORE_OPTIONS;
 

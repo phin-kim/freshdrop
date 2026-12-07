@@ -78,4 +78,5 @@ export const categoryTabs = [
     'Meats',
     'Cereals',
     'Drinks',
+    'Spices',
 ];

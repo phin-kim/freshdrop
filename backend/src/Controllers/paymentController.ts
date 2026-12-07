@@ -587,6 +587,7 @@ export async function statusCheck(req: Request, res: Response) {
     const { reference } = req.params;
     const authReq = req as AuthenticatedRequest;
     const userId = authReq?.user?.id;
+
     if (!userId) {
         throw AppError.unauthorized('Unauthorized user');
     }

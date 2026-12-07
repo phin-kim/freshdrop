@@ -10,6 +10,8 @@ import {
 } from 'react-icons/md';
 import { Link } from 'react-router';
 
+import { categoryTabs } from '../../../../shared/sharedTypes';
+
 export default function Footer() {
     return (
         <footer
@@ -49,48 +51,52 @@ export default function Footer() {
                     </h4>
                     <ul className="space-y-2 text-sm font-semibold">
                         <li>
-                            <a
-                                href="#desktop-sidebar"
+                            <Link
+                                to="/discovery"
+                                state={{ category: categoryTabs[2] }}
                                 className="flex items-center gap-2 transition-colors duration-150 hover:text-white"
                             >
                                 <span className="material-symbols-outlined text-base">
                                     <GiCabbage />
                                 </span>{' '}
                                 Vegetables section
-                            </a>
+                            </Link>
                         </li>
                         <li>
-                            <a
-                                href="#desktop-sidebar"
+                            <Link
+                                to="/discovery"
+                                state={{ category: categoryTabs[1] }}
                                 className="flex items-center gap-2 transition-colors duration-150 hover:text-white"
                             >
                                 <span className="material-symbols-outlined text-base">
                                     <GiShinyApple />
                                 </span>{' '}
                                 Fruits harvest
-                            </a>
+                            </Link>
                         </li>
                         <li>
-                            <a
-                                href="#desktop-sidebar"
+                            <Link
+                                to="/discovery"
+                                state={{ category: categoryTabs[3] }}
                                 className="flex items-center gap-2 transition-colors duration-150 hover:text-white"
                             >
                                 <span className="material-symbols-outlined text-base">
                                     <GiMilkCarton />
                                 </span>{' '}
-                                Dairy milk
-                            </a>
+                                Dairy products
+                            </Link>
                         </li>
                         <li>
-                            <a
-                                href="#desktop-sidebar"
+                            <Link
+                                to="/discovery"
+                                state={{ category: categoryTabs[4] }}
                                 className="flex items-center gap-2 transition-colors duration-150 hover:text-white"
                             >
                                 <span className="material-symbols-outlined text-base">
                                     <MdOutlineBakeryDining />
                                 </span>{' '}
-                                Fresh baked bread
-                            </a>
+                                Baked goods
+                            </Link>
                         </li>
                     </ul>
                 </div>

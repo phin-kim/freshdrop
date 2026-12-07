@@ -380,7 +380,7 @@ export default function AdminProductCatalog() {
                         className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#006e1c] px-5 py-2.5 text-xs font-bold text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-[#005313] active:scale-95"
                     >
                         <Plus size={16} />
-                        <span>Add Farm Product</span>
+                        <span>Add Product</span>
                     </button>
                 </div>
             </div>

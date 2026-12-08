@@ -2,12 +2,12 @@ import {
     BASE_DELIVERY_FEE,
     MULTI_STORE_PLATFORM_RATE,
     MULTI_STORE_RIDER_RATE,
-    ONE_TO_THREE_KM_CHARGE,
     PLATFORM_COMMISSION_RATE,
     STRATEGY_SERVICE_FEE,
     THREE_STOP_SURCHARGE,
     THREE_TO_FIVE_KM_CHARGE,
     TWO_STOP_SURCHARGE,
+    TWO_TO_THREE_KM_CHARGE,
 } from '../../../shared/constants.js';
 
 /**
@@ -44,14 +44,14 @@ export function calculateOrderTotals(items: CartItemInput[]): {
 */
 export function calculateDeliveryFee(distanceKm: number): number {
     let fee = BASE_DELIVERY_FEE;
-    if (distanceKm <= 1) {
+    if (distanceKm <= 2) {
         return fee;
     }
     if (distanceKm <= 3) {
-        fee += (distanceKm - 1) * ONE_TO_THREE_KM_CHARGE;
+        fee += (distanceKm - 1) * TWO_TO_THREE_KM_CHARGE;
         return fee;
     }
-    fee += 2 * ONE_TO_THREE_KM_CHARGE;
+    fee += 2 * TWO_TO_THREE_KM_CHARGE;
     fee += (distanceKm - 3) * THREE_TO_FIVE_KM_CHARGE;
     return Math.round(fee);
 }
@@ -85,7 +85,7 @@ export function calculateFinancials(
         baseDistanceFee - BASE_DELIVERY_FEE
     );
     const { riderPay: baseRiderPay, platformPay: basePlatformPay } =
-        splitDeliveryFee(baseDistanceFee); //separaes the platform fee from the rider payout
+        splitDeliveryFee(baseDistanceFee); //separates the platform fee from the rider payout
     const riderMultiStorePay = multiStoreSurcharge * MULTI_STORE_RIDER_RATE;
     const platformMultiStorePay =
         multiStoreSurcharge * MULTI_STORE_PLATFORM_RATE;

@@ -10,7 +10,7 @@ NB THE CALCULATION ABOVE IS WITH PREVIOUS AMOUNTS
 //base delivery fee = 100->60
 export const BASE_DELIVERY_FEE = 60; //flat charge up to 2km change back to 50(goes directly to riders pocket)
 //export const PER_KM_RATE = 15; //per additional k to handle for fuel/electricity  cost(split between and platform)
-export const ONE_TO_THREE_KM_CHARGE = 15; //20->15
+export const TWO_TO_THREE_KM_CHARGE = 15; //20->15
 export const THREE_TO_FIVE_KM_CHARGE = 20; //40->30->25->20
 export const TWO_STOP_SURCHARGE = 10; //goes to rider and platform 30->20->10
 export const STRATEGY_SERVICE_FEE = 25; //change back to 35->25

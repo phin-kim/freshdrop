@@ -116,7 +116,7 @@ const fetchStorefrontProducts = async ({
     }
 };
 const STORE_OPTIONS: StoreOption[] = [
-    {
+    /*{
         id: 'QUICKMART_MACHAKOS',
         slug: 'QUICKMART_MACHAKOS',
         name: 'Quickmart',
@@ -137,7 +137,7 @@ const STORE_OPTIONS: StoreOption[] = [
             'Salad Bowls',
             'Cold Juices',
         ],
-    },
+    },*/
     {
         id: 'TAMU_WHOLESALERS_MACHAKOS',
         slug: 'TAMU_WHOLESALERS_MACHAKOS',

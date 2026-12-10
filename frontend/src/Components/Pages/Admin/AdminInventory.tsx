@@ -41,7 +41,11 @@ import { useStore } from '../../../Store/productStore';
 import type { DBProductResponse } from '../../../Types/Product';
 import createClientLogger from '../../../Utils/clientLogger';
 import { authClient } from '../../../lib/auth-client';
-import { AddProductsModal, EditProductsModal } from './AdminComponents';
+import {
+    AddProductsModal,
+    EditProductsModal,
+    InventoryEmailButton,
+} from './AdminComponents';
 
 export type StoreSource = ProductSource | 'all';
 
@@ -382,6 +386,8 @@ export default function AdminProductCatalog() {
                         <Plus size={16} />
                         <span>Add Product</span>
                     </button>
+
+                    <InventoryEmailButton />
                 </div>
             </div>
 

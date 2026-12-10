@@ -457,6 +457,18 @@ model ScraperRun {
     @@map("scraper_runs")
 }
 
+model InventoryEmailRun {
+    id            String   @id @default(uuid())
+    triggeredById String? // The admin's user ID
+    headline      String?
+    totalOptedIn  Int
+    sent          Int
+    failed        Int
+    createdAt     DateTime @default(now())
+
+    @@map("inventory_email_runs")
+}
+
 model Account {
     id                    String    @id @default(cuid())
     userId                String    @map("user_id")
@@ -509,7 +521,7 @@ model User {
     transactions       PaymentTransaction[]
     rider              Rider[]
     wallet             Wallet[]
-    walletCredits      WalletTransaction[] @relation("WalletTransactionCreditedBy")
+    walletCredits      WalletTransaction[]  @relation("WalletTransactionCreditedBy")
     addresses          SavedAddress[] // One-to-many relation
     createdAt          DateTime             @default(now())
     updatedAt          DateTime             @updatedAt

@@ -20,6 +20,7 @@ import {
     softDeleteRiders,
     updateRider,
 } from '../Controllers/AdminControllers/riders.js';
+import { triggerInventoryEmail } from '../Controllers/AdminControllers/sendEmailInventory.js';
 import {
     deleteTicket,
     getTickets,
@@ -71,3 +72,4 @@ adminRoute.get('/analytics', asyncHandler(getAdminAnalytics));
 adminRoute.get('/tickets/all', asyncHandler(getTickets));
 adminRoute.patch('/tickets/update/:id', asyncHandler(updateTicketResolution));
 adminRoute.delete('/tickets/delete/:id', asyncHandler(deleteTicket));
+adminRoute.post('/inventory-email/send', asyncHandler(triggerInventoryEmail));

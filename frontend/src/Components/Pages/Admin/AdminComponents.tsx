@@ -1,4 +1,4 @@
-import { RefreshCw, Store } from 'lucide-react';
+import { Loader2, Mail, RefreshCw, Store } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
 import type {
@@ -13,10 +13,186 @@ import {
 } from '../../../Helpers/storePresets';
 import { HUB_PRESETS, hubForStore } from '../../../Helpers/storePresets';
 import { useUpdateInventory } from '../../../Hooks/adminSynchronization';
+import { adminAPI } from '../../../Library/api';
 import { useAdminStore } from '../../../Store/adminStore';
+import handleApiError from '../../../Utils/apiError';
 import createClientLogger from '../../../Utils/clientLogger';
 
 const log = createClientLogger('AdminComponents.ts');
+
+interface InventoryEmailResponse {
+    data?: {
+        wouldSendTo?: number;
+        sent?: number;
+        failed?: number;
+    };
+}
+
+export function InventoryEmailButton() {
+    const [showModal, setShowModal] = useState(false);
+    const [headline, setHeadline] = useState(
+        'Fresh stock just landed at FreshDrop!'
+    );
+    const [recipientCount, setRecipientCount] = useState<number | null>(null);
+    const [isLoading, setIsLoading] = useState(false);
+    const [hasSent, setHasSent] = useState(false);
+    const [notice, setNotice] = useState<{
+        message: string;
+        isError: boolean;
+    } | null>(null);
+
+    const handlePreview = async () => {
+        setIsLoading(true);
+        setNotice(null);
+        setRecipientCount(null);
+        try {
+            const response = await adminAPI.post<InventoryEmailResponse>(
+                '/admin/inventory-email/send',
+                { headline, dryRun: true }
+            );
+            const count = response.data.data?.wouldSendTo;
+            if (typeof count !== 'number') {
+                throw new Error('The server returned an invalid recipient count.');
+            }
+            setRecipientCount(count);
+            setNotice({
+                message: `You are about to email ${count} opted-in users.`,
+                isError: false,
+            });
+        } catch (error) {
+            handleApiError(error, (message) => {
+                setNotice({ message, isError: true });
+            });
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const handleSend = async () => {
+        setIsLoading(true);
+        setNotice(null);
+        try {
+            const response = await adminAPI.post<InventoryEmailResponse>(
+                '/admin/inventory-email/send',
+                { headline, dryRun: false }
+            );
+            const result = response.data.data;
+            if (typeof result?.sent !== 'number') {
+                throw new Error('The server returned an invalid send result.');
+            }
+            setHasSent(true);
+            setNotice({
+                message:
+                    typeof result.failed === 'number' && result.failed > 0
+                        ? `Sent to ${result.sent} users; ${result.failed} emails failed.`
+                        : `Success! Emails sent to ${result.sent} users.`,
+                isError: false,
+            });
+        } catch (error) {
+            handleApiError(error, (message) => {
+                setNotice({ message, isError: true });
+            });
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const openModal = () => {
+        setShowModal(true);
+        setHasSent(false);
+        void handlePreview();
+    };
+
+    return (
+        <>
+            <button
+                type="button"
+                onClick={openModal}
+                className="flex cursor-pointer items-center gap-2 rounded-xl border border-emerald-200 px-4 py-2.5 text-xs font-bold text-[#006e1c] transition-all hover:bg-emerald-50"
+            >
+                <Mail size={14} />
+                <span>Notify Customers</span>
+            </button>
+
+            {showModal && (
+                <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/50 p-4">
+                    <div
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="inventory-email-title"
+                        className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
+                    >
+                        <h2
+                            id="inventory-email-title"
+                            className="mb-4 text-xl font-bold text-slate-900"
+                        >
+                            Send Marketing Email
+                        </h2>
+
+                        <label
+                            htmlFor="inventory-email-headline"
+                            className="mb-2 block text-sm text-gray-700"
+                        >
+                            Headline
+                        </label>
+                        <input
+                            id="inventory-email-headline"
+                            type="text"
+                            value={headline}
+                            onChange={(event) =>
+                                setHeadline(event.target.value)
+                            }
+                            className="mb-4 w-full rounded border p-2"
+                        />
+
+                        {notice && (
+                            <div
+                                role={notice.isError ? 'alert' : 'status'}
+                                className={`mb-4 rounded p-3 text-sm ${
+                                    notice.isError
+                                        ? 'bg-red-100 text-red-800'
+                                        : 'bg-blue-100 text-blue-800'
+                                }`}
+                            >
+                                {notice.message}
+                            </div>
+                        )}
+
+                        <div className="flex justify-end gap-2">
+                            <button
+                                type="button"
+                                onClick={() => setShowModal(false)}
+                                disabled={isLoading}
+                                className="rounded bg-gray-100 px-4 py-2 text-gray-600 hover:bg-gray-200 disabled:opacity-50"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="button"
+                                onClick={handleSend}
+                                disabled={
+                                    isLoading ||
+                                    recipientCount === null ||
+                                    hasSent
+                                }
+                                className="flex items-center gap-2 rounded bg-[#006e1c] px-4 py-2 text-white hover:bg-[#005313] disabled:opacity-50"
+                            >
+                                {isLoading ? (
+                                    <Loader2
+                                        size={16}
+                                        className="animate-spin"
+                                    />
+                                ) : (
+                                    'Confirm & Send'
+                                )}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+        </>
+    );
+}
 
 export function EditProductsModal({
     editingProduct,

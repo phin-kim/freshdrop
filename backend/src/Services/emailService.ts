@@ -4,7 +4,7 @@ import AppError from '../Utils/appError.js';
 import createLogger from '../Utils/logger.js';
 
 const log = createLogger('emailService.ts');
-interface EmailRequest {
+export interface EmailRequest {
     to: string;
     templateId: number;
     params: unknown;

@@ -237,6 +237,7 @@ export default function TabDiscovery() {
     const [isSwitchingStore, setIsSwitchingStore] = useState(false);
     const [selectedStore, setSelectedStore] = useState('');
     const productsGridRef = useRef<HTMLDivElement>(null);
+    const productsLoadMoreRef = useRef<HTMLDivElement>(null);
     const location = useLocation();
     // const { data: session,  } = authClient.useSession();
 
@@ -289,6 +290,22 @@ export default function TabDiscovery() {
         initialPageParam: null,
         getNextPageParam: (lastPage) => lastPage?.nextCursor,
     });
+    useEffect(() => {
+        const target = productsLoadMoreRef.current;
+        if (!target || !hasNextPage || isFetchingNextPage) return;
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries[0]?.isIntersecting) {
+                    void fetchNextPage();
+                }
+            },
+            { rootMargin: '400px 0px' }
+        );
+        observer.observe(target);
+
+        return () => observer.disconnect();
+    }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
     const handleSelectStore = (storeId: ProductSource) => {
         if (selectedStore !== storeId) {
             setIsSwitchingStore(true);
@@ -843,7 +860,7 @@ export default function TabDiscovery() {
                 {/* Core Products Grid (Asymmetric layout) */}
                 <div
                     ref={productsGridRef}
-                    className="custom-scrollbar max-h-[70vh] scroll-mt-24 overflow-y-auto pr-2 pb-4"
+                    className="scroll-mt-24 pr-2 pb-4"
                 >
                     {isSwitchingStore ? (
                         <div className="space-y-4 rounded-3xl border border-slate-100 bg-white p-8 py-20 text-center shadow-sm">
@@ -977,25 +994,17 @@ export default function TabDiscovery() {
                             })}
                         </div>
                     )}
-                </div>
-
-                <div className="flex justify-center pt-4">
-                    {hasNextPage ? (
-                        <button
-                            type="button"
-                            onClick={() => fetchNextPage()}
-                            disabled={isFetchingNextPage}
-                            className="rounded-xl border border-slate-200 bg-white px-6 py-3 text-xs font-bold tracking-wider text-slate-600 uppercase shadow-sm transition-all hover:bg-slate-50 disabled:opacity-60"
-                        >
-                            {isFetchingNextPage
-                                ? 'Gathering fresh stock...'
-                                : 'Load More Products'}
-                        </button>
-                    ) : (
-                        <p className="rounded-full bg-slate-100 px-4 py-2 text-xs font-semibold text-slate-400 italic">
-                            You've reached the end!
-                        </p>
-                    )}
+                    <div
+                        ref={productsLoadMoreRef}
+                        className="py-4 text-center text-xs font-semibold text-slate-400"
+                        aria-live="polite"
+                    >
+                        {isFetchingNextPage
+                            ? 'Gathering fresh stock...'
+                            : !hasNextPage && serverProducts.length > 0
+                              ? "You've reached the end!"
+                              : null}
+                    </div>
                 </div>
             </div>
         </>

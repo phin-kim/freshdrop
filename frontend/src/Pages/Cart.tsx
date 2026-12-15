@@ -32,6 +32,11 @@ interface RoutingDetail {
     directFee: number;
     isFurthest: boolean;
 }
+interface MultiStoreCartInfo {
+    storeCount: number;
+    surcharge: number;
+    storeNames: string[];
+}
 const log = createClientLogger('Cart.tsx');
 export default function TabCart() {
     // 2. Fetch distance details from your global location tracking state
@@ -67,6 +72,8 @@ export default function TabCart() {
     const [isLoading, setIsLoading] = useState(false);
     // 4. Update your grand total tracker
     const { cart, updateCartQuantity, removeFromCart } = useStore();
+    const [multiStoreInfo, setMultiStoreInfo] =
+        useState<MultiStoreCartInfo | null>(null);
     const setError = useErrorStore((state) => state.setError);
     const setSuccess = useSuccessStore((state) => state.setSuccess);
     const setWarning = useWarningStore((state) => state.setWarning);
@@ -88,6 +95,7 @@ export default function TabCart() {
         const fetchCartPreview = async () => {
             setIsLoading(true);
             setError(null);
+            setMultiStoreInfo(null);
             try {
                 const res = await paymentApi.post(
                     '/payments/checkout-preview',
@@ -112,17 +120,25 @@ export default function TabCart() {
 
                 log.debug('The breakdown', { data: res.data });
 
-                if (res.data.isMixedCart && res.data.storeCount === 2) {
-                    setWarning(
-                        `Cart contains products from both open market and one of the supermarkets a charge of ${res.data.multiStoreSurcharge} will be included`
-                    );
-                } else if (res.data.isMixedCart && res.data.storeCount >= 3) {
-                    setWarning(
-                        `Cart contains products from both open market and both supermarkets a charge of ${res.data.multiStoreSurcharge} will be included`
-                    );
+                const storeCount = Number(res.data.storeCount ?? 0);
+                if (res.data.isMixedCart && storeCount > 1) {
+                    setMultiStoreInfo({
+                        storeCount,
+                        surcharge: Number(res.data.multiStoreSurcharge ?? 0),
+                        storeNames: [
+                            ...new Set(
+                                routingDetails
+                                    .map((route) => route.storeName)
+                                    .filter(Boolean)
+                            ),
+                        ],
+                    });
+                } else {
+                    setMultiStoreInfo(null);
                 }
                 setDeliveryFee(fee);
             } catch (error) {
+                setMultiStoreInfo(null);
                 setWalletCanCover(false);
                 setWalletBalance(0);
                 log.error('Unable to fetch the checkout preview', {
@@ -434,6 +450,21 @@ export default function TabCart() {
                             </span>
                             Checkout
                         </button>
+                        {cart.length > 0 && multiStoreInfo && (
+                            <p
+                                role="status"
+                                className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed font-medium text-amber-900"
+                            >
+                                This order includes items from{' '}
+                                {multiStoreInfo.storeCount} stores
+                                {multiStoreInfo.storeNames.length > 0
+                                    ? ` (${multiStoreInfo.storeNames.join(', ')})`
+                                    : ''}
+                                . A multi-store delivery surcharge of{' '}
+                                {multiStoreInfo.surcharge.toLocaleString()} sh
+                                is included in the delivery fee.
+                            </p>
+                        )}
                     </div>
                 </div>
             </div>

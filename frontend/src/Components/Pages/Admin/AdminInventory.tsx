@@ -1,10 +1,4 @@
-/*
- *we have both server side and client side filtering
- *for the server side in the product mapping use products and remove the displayed Products
- * also remove the current page and use meta but this means search term wont work and will have to use server side searching
- * FIltered products will also not be in use in server side pagination
- */
-import { useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import {
     AlertTriangle,
     CheckCircle,
@@ -18,7 +12,7 @@ import {
     Trash2,
     XCircle,
 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import {
@@ -50,6 +44,7 @@ import {
 export type StoreSource = ProductSource | 'all';
 
 const log = createClientLogger('Admin.tsx');
+const INVENTORY_PAGE_SIZE = 25;
 const fetchAdminPageProducts = async (
     page: number,
     limit: number,
@@ -71,18 +66,46 @@ export default function AdminProductCatalog() {
         useState<StoreSource>('all');
     const [selectedCategory, setSelectedCategory] = useState<string>('All');
     const { data: session, isPending } = authClient.useSession();
-
-    // States
-    const [page, setPage] = useState(1);
-    const [limit, setLimit] = useState(10);
-    const { data, status, isFetching } = useQuery({
-        queryKey: ['admin-products', page, limit, selectedCategory],
-        queryFn: () => fetchAdminPageProducts(page, limit, selectedCategory),
-        placeholderData: (previousData) => previousData, // Keeps old data on screen while page 2 loads (prevents screen flashing)
+    const loadMoreRef = useRef<HTMLDivElement>(null);
+    const {
+        data,
+        status,
+        isFetching,
+        hasNextPage,
+        fetchNextPage,
+        isFetchingNextPage,
+    } = useInfiniteQuery({
+        queryKey: ['admin-products', INVENTORY_PAGE_SIZE, selectedCategory],
+        queryFn: ({ pageParam }) =>
+            fetchAdminPageProducts(
+                pageParam,
+                INVENTORY_PAGE_SIZE,
+                selectedCategory
+            ),
+        initialPageParam: 1,
+        getNextPageParam: (lastPage, pages) =>
+            pages.length < (lastPage.meta?.totalPages ?? pages.length)
+                ? pages.length + 1
+                : undefined,
     });
-    // 1. Safely grab the database array from TanStack Query's structure
-    // According to your API comment, the response looks like: { data: [...], meta: {...} }
-    const dbProductsRaw: DBProductResponse[] = data?.data ?? [];
+    useEffect(() => {
+        const target = loadMoreRef.current;
+        if (!target || !hasNextPage || isFetchingNextPage) return;
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries[0]?.isIntersecting) {
+                    void fetchNextPage();
+                }
+            },
+            { rootMargin: '200px' }
+        );
+        observer.observe(target);
+
+        return () => observer.disconnect();
+    }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
+    const dbProductsRaw: DBProductResponse[] =
+        data?.pages.flatMap((page) => page.data ?? []) ?? [];
 
     // 2. Map and transform the database structures safely into frontend UI structures
     const products: Product[] = dbProductsRaw.map<Product>(
@@ -126,8 +149,8 @@ export default function AdminProductCatalog() {
             };
         }
     );
-    // 3. Extract your total page counters from meta safely
-    const meta = data?.meta ?? { totalPages: 1, totalCount: 0 };
+    const meta =
+        data?.pages[data.pages.length - 1]?.meta ?? { totalCount: 0 };
 
     const [searchTerm, setSearchTerm] = useState('');
     const [editingProduct, setEditingProduct] = useState<Product | null>(null);
@@ -278,10 +301,7 @@ export default function AdminProductCatalog() {
             return matchSearch && matchCategory && matchesStore;
         });
     }, [products, searchTerm, selectedCategory, selectedStoreFilter]);
-    // The API already returns one page of products, so do not paginate those
-    // rows again on the client.
     const displayedProducts = filteredProducts;
-    const totalPages = Math.max(meta.totalPages || 0, 1);
     // Aggregate catalog statistics
 
     const stats = useMemo(() => {
@@ -668,7 +688,6 @@ export default function AdminProductCatalog() {
                         value={searchTerm}
                         onChange={(e) => {
                             setSearchTerm(e.target.value);
-                            setPage(1);
                         }}
                         className="border-outline-variant/40 focus:border-primary w-full rounded-xl border bg-slate-50 py-2.5 pr-4 pl-10 text-sm transition-colors outline-none focus:bg-white"
                     />
@@ -681,7 +700,6 @@ export default function AdminProductCatalog() {
                             key={cat}
                             onClick={() => {
                                 setSelectedCategory(cat);
-                                setPage(1);
                             }}
                             className={`cursor-pointer rounded-xl border px-4 py-2 text-xs font-bold transition-all ${
                                 selectedCategory === cat
@@ -979,72 +997,17 @@ export default function AdminProductCatalog() {
                             )}
                         </tbody>
                     </table>
-                    {/* Traditional Page Selector Controls Bar */}
-                    <div className="flex flex-col items-center justify-between gap-4 border-t border-slate-100 bg-slate-50/50 p-4 text-xs text-slate-500 sm:flex-row">
-                        {/* Left side: Rows per page dropdown selector */}
-                        <div className="flex items-center gap-2">
-                            <span className="font-medium">Rows per page:</span>
-                            <select
-                                value={limit}
-                                onChange={(e) => {
-                                    setLimit(Number(e.target.value));
-                                    setPage(1); // Crucial: Always drop back to page 1 when changing items limit bounds
-                                }}
-                                className="focus:border-primary rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-bold text-slate-700 shadow-sm transition-all outline-none"
-                            >
-                                <option value={5}>5 items</option>
-                                <option value={10}>10 items</option>
-                                <option value={25}>25 items</option>
-                                <option value={50}>50 items</option>
-                                <option value={100}>100 items</option>
-                            </select>
-                        </div>
-
-                        {/* Right side: Sequential Step Button controls */}
-                        <div className="flex items-center gap-1.5 font-black">
-                            <button
-                                onClick={() => setPage(1)}
-                                disabled={page === 1}
-                                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-                            >
-                                «
-                            </button>
-
-                            <button
-                                onClick={() =>
-                                    setPage((prev) => Math.max(prev - 1, 1))
-                                }
-                                disabled={page === 1}
-                                className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 font-bold hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-                            >
-                                Prev
-                            </button>
-
-                            <span className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 font-bold text-slate-800 shadow-inner">
-                                Page {page} of {totalPages}
-                            </span>
-
-                            <button
-                                onClick={() =>
-                                    setPage((prev) =>
-                                        Math.min(prev + 1, totalPages)
-                                    )
-                                }
-                                disabled={page === totalPages}
-                                className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 font-bold hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-                            >
-                                Next
-                            </button>
-
-                            <button
-                                onClick={() => setPage(totalPages)}
-                                disabled={page === totalPages}
-                                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-                            >
-                                »
-                            </button>
-                        </div>
-                    </div>
+                </div>
+                <div
+                    ref={loadMoreRef}
+                    className="border-t border-slate-100 p-4 text-center text-xs font-semibold text-slate-500"
+                    aria-live="polite"
+                >
+                    {isFetchingNextPage
+                        ? 'Loading more inventory...'
+                        : hasNextPage
+                          ? null
+                          : 'All inventory items loaded.'}
                 </div>
             </div>
 

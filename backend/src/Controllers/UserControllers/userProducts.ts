@@ -20,7 +20,7 @@ export async function fetchUserProducts(
 ): Promise<void> {
     try {
         const limit =
-            typeof req.query.limit === 'string' ? req.query.limit : '50';
+            typeof req.query.limit === 'string' ? req.query.limit : '70';
         const cursor =
             typeof req.query.cursor === 'string' ? req.query.cursor : undefined;
         const { category, hubId, storeSlug, hubSlug } = req.query;

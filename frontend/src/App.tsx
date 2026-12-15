@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Analytics } from '@vercel/analytics/react';
 import type { ReactNode } from 'react';
 import { Suspense, lazy, useEffect } from 'react';
-import { BrowserRouter, Outlet, Route, Routes } from 'react-router';
+import { BrowserRouter, Outlet, Route, Routes, useLocation } from 'react-router';
 
 import Footer from './Components/Layout/Footer';
 import Header from './Components/Layout/Header';
@@ -70,6 +70,16 @@ function AppLayout({ children }: { children?: ReactNode }) {
     );
 }
 
+function ScrollToTop() {
+    const { pathname } = useLocation();
+
+    useEffect(() => {
+        window.scrollTo(0, 0);
+    }, [pathname]);
+
+    return null;
+}
+
 function RootRoute() {
     // Use Better Auth directly to check the session
     const { data: session, isPending } = authClient.useSession();
@@ -133,6 +143,7 @@ export default function App() {
             <SuccessToast />
             <QueryClientProvider client={queryClient}>
                 <BrowserRouter>
+                    <ScrollToTop />
                     <Suspense
                         fallback={
                             <div className="bg-background flex min-h-screen items-center justify-center">

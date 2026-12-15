@@ -24,7 +24,7 @@ import { useStore } from '../Store/productStore';
 //const log = createClientLogger('Home.tsx');
 export default function Home() {
     const navigate = useNavigate();
-    const { products, addToCart } = useStore();
+    const { products, cart, addToCart } = useStore();
     //const { data: user } = useUserSession();
 
     //const searchQuery = useDeliveryStore((state)=>state.searchQuery)
@@ -187,62 +187,79 @@ export default function Home() {
                     </div>
 
                     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                        {products.slice(0, 4).map((p) => (
-                            <div
-                                key={p.id}
-                                className="group border-outline-variant/20 flex flex-col justify-between overflow-hidden rounded-2xl border bg-white shadow-sm transition-all hover:shadow-md"
-                            >
-                                <div className="relative aspect-square overflow-hidden bg-slate-50">
-                                    <img
-                                        src={p.image}
-                                        alt={p.name}
-                                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                    />
-                                    {p.isOrganic && (
-                                        <span className="absolute top-2.5 left-2.5 rounded-full bg-emerald-600 px-2 py-0.5 text-[9px] font-black tracking-wider text-white uppercase">
-                                            Organic
+                        {products.slice(0, 4).map((p) => {
+                            const cartQuantity =
+                                cart.find((item) => item.product.id === p.id)
+                                    ?.quantity ?? 0;
+
+                            return (
+                                <div
+                                    key={p.id}
+                                    className="group border-outline-variant/20 flex flex-col justify-between overflow-hidden rounded-2xl border bg-white shadow-sm transition-all hover:shadow-md"
+                                >
+                                    <div className="relative aspect-square overflow-hidden bg-slate-50">
+                                        <img
+                                            src={p.image}
+                                            alt={p.name}
+                                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                        />
+                                        {p.isOrganic && (
+                                            <span className="absolute top-2.5 left-2.5 rounded-full bg-emerald-600 px-2 py-0.5 text-[9px] font-black tracking-wider text-white uppercase">
+                                                Organic
+                                            </span>
+                                        )}
+                                        <span className="absolute top-2.5 right-2.5 flex items-center gap-0.5 rounded-lg border border-amber-100 bg-white/95 px-1.5 py-0.5 text-[10px] font-black text-amber-500 backdrop-blur-sm">
+                                            <span className="material-symbols-outlined text-xs">
+                                                star
+                                            </span>
+                                            {p.rating}
                                         </span>
-                                    )}
-                                    <span className="absolute top-2.5 right-2.5 flex items-center gap-0.5 rounded-lg border border-amber-100 bg-white/95 px-1.5 py-0.5 text-[10px] font-black text-amber-500 backdrop-blur-sm">
-                                        <span className="material-symbols-outlined text-xs">
-                                            star
-                                        </span>
-                                        {p.rating}
-                                    </span>
-                                </div>
-                                <div className="flex flex-1 flex-col justify-between p-4">
-                                    <div className="space-y-1">
-                                        <span className="text-outline block text-[10px] font-bold tracking-wider uppercase">
-                                            {p.category}
-                                        </span>
-                                        <h4 className="text-on-surface truncate text-[15px] leading-snug font-bold">
-                                            {p.name}
-                                        </h4>
-                                        <p className="text-on-surface-variant text-xs font-medium">
-                                            {p.quantityText}
-                                        </p>
                                     </div>
-                                    <div className="mt-4 flex items-center justify-between">
-                                        <div className="flex flex-col">
-                                            <span className="text-outline text-[10px] leading-none font-semibold uppercase">
-                                                Price
+                                    <div className="flex flex-1 flex-col justify-between p-4">
+                                        <div className="space-y-1">
+                                            <span className="text-outline block text-[10px] font-bold tracking-wider uppercase">
+                                                {p.category}
                                             </span>
-                                            <span className="text-primary text-sm font-black sm:text-base">
-                                                KSh {p.localPrice}
-                                            </span>
+                                            <h4 className="text-on-surface truncate text-[15px] leading-snug font-bold">
+                                                {p.name}
+                                            </h4>
+                                            <p className="text-on-surface-variant text-xs font-medium">
+                                                {p.quantityText}
+                                            </p>
                                         </div>
-                                        <button
-                                            onClick={() => addToCart(p)}
-                                            className="text-on-background flex cursor-pointer items-center justify-center rounded-xl bg-amber-400 p-2 font-bold shadow-sm transition-all hover:bg-amber-500 hover:shadow active:scale-90 sm:p-2.5"
-                                        >
-                                            <span className="material-symbols-outlined text-xl">
-                                                <MdOutlineAddShoppingCart />
-                                            </span>
-                                        </button>
+                                        <div className="mt-4 flex items-center justify-between">
+                                            <div className="flex flex-col">
+                                                <span className="text-outline text-[10px] leading-none font-semibold uppercase">
+                                                    Price
+                                                </span>
+                                                <span className="text-primary text-sm font-black sm:text-base">
+                                                    KSh {p.localPrice}
+                                                </span>
+                                            </div>
+                                            <div className="relative">
+                                                {cartQuantity > 0 && (
+                                                    <span
+                                                        aria-hidden="true"
+                                                        className="bg-primary absolute -top-2 -right-2 z-10 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[10px] font-black text-white ring-2 ring-white"
+                                                    >
+                                                        {cartQuantity}
+                                                    </span>
+                                                )}
+                                                <button
+                                                    onClick={() => addToCart(p)}
+                                                    aria-label={`Add ${p.name} to cart, ${cartQuantity} currently in cart`}
+                                                    className="text-on-background flex cursor-pointer items-center justify-center rounded-xl bg-amber-400 p-2 font-bold shadow-sm transition-all hover:bg-amber-500 hover:shadow active:scale-90 sm:p-2.5"
+                                                >
+                                                    <span className="material-symbols-outlined text-xl">
+                                                        <MdOutlineAddShoppingCart />
+                                                    </span>
+                                                </button>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                        ))}
+                            );
+                        })}
                     </div>
                 </section>
 

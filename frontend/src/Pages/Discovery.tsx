@@ -243,6 +243,7 @@ export default function TabDiscovery() {
 
     const setError = useErrorStore((state) => state.setError);
     const addToCart = useStore((state) => state.addToCart);
+    const cart = useStore((state) => state.cart);
     const savedAddresses = useAddressStore((state) => state.savedAddresses);
     const setWarning = useWarningStore((state) => state.setWarning);
     const defaultAddress =
@@ -901,6 +902,10 @@ export default function TabDiscovery() {
                     ) : (
                         <div className="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-4">
                             {availableProducts.map((p) => {
+                                const cartQuantity =
+                                    cart.find(
+                                        (item) => item.product.id === p.id
+                                    )?.quantity ?? 0;
                                 const storeBadgeClass = getStoreBadgeColor(
                                     p.storeSlug
                                 );
@@ -979,14 +984,27 @@ export default function TabDiscovery() {
                                                 <span className="text-primary text-base font-black sm:text-lg">
                                                     {p.localPrice} sh
                                                 </span>
-                                                <button
-                                                    onClick={() => addToCart(p)}
-                                                    className="text-on-background flex h-9 w-9 items-center justify-center rounded-xl bg-amber-400 shadow-sm transition-all hover:bg-amber-500 hover:shadow active:scale-90 sm:h-10 sm:w-10"
-                                                >
-                                                    <span className="material-symbols-outlined text-xl font-black sm:text-2xl">
-                                                        <MdAdd />
-                                                    </span>
-                                                </button>
+                                                <div className="relative">
+                                                    {cartQuantity > 0 && (
+                                                        <span
+                                                            aria-hidden="true"
+                                                            className="bg-primary absolute -top-2 -right-2 z-10 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[10px] font-black text-white ring-2 ring-white"
+                                                        >
+                                                            {cartQuantity}
+                                                        </span>
+                                                    )}
+                                                    <button
+                                                        onClick={() =>
+                                                            addToCart(p)
+                                                        }
+                                                        aria-label={`Add ${p.name} to cart, ${cartQuantity} currently in cart`}
+                                                        className="text-on-background flex h-9 w-9 items-center justify-center rounded-xl bg-amber-400 shadow-sm transition-all hover:bg-amber-500 hover:shadow active:scale-90 sm:h-10 sm:w-10"
+                                                    >
+                                                        <span className="material-symbols-outlined text-xl font-black sm:text-2xl">
+                                                            <MdAdd />
+                                                        </span>
+                                                    </button>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>

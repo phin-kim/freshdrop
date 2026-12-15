@@ -138,7 +138,7 @@ export async function createRider(
             },
         });
         const activationLink =
-            `${process.env.FRONTEND_URL || 'http://localhost:5173'}` +
+            `${process.env.FRESHDROP_URL || 'http://localhost:5173'}` +
             `/rider/activate?token=${activationToken}`;
         await BrevoEmailSend.sendEmail({
             to: rider.email,

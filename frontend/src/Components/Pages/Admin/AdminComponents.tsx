@@ -52,7 +52,9 @@ export function InventoryEmailButton() {
             );
             const count = response.data.data?.wouldSendTo;
             if (typeof count !== 'number') {
-                throw new Error('The server returned an invalid recipient count.');
+                throw new Error(
+                    'The server returned an invalid recipient count.'
+                );
             }
             setRecipientCount(count);
             setNotice({
@@ -348,6 +350,8 @@ export function EditProductsModal({
                                     <option value="Household">Household</option>
                                     <option value="Meats">Meats</option>
                                     <option value="Cereals">Cereals</option>
+                                    <option value="Drinks">Drinks</option>
+                                    <option value="Spices">Spices</option>
                                 </select>
                             </div>
 

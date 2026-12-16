@@ -74,7 +74,7 @@ export async function sendInventoryEmail(
                     params: {
                         firstName: user.name ?? 'there',
                         headline: headline,
-                        shopUrl: 'https://www.freshdop.co.ke/discovery',
+                        shopUrl: 'https://www.freshdrop.co.ke/discovery',
                         unsubscribeUrl: `${process.env.FRESHDROP_URL}/unsubscribe?uid=${user.id}`,
                     },
                 })

@@ -195,7 +195,7 @@ export default function TabCart() {
             <SEO
                 title="Your Basket | FreshDrop"
                 description="Review your basket and checkout securely."
-                url="https://www.freshdop.co.ke/cart"
+                url="https://www.freshdrop.co.ke/cart"
             />
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
                 {/* Cart list panel (2 cols) */}

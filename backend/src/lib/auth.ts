@@ -59,7 +59,7 @@ export const auth = betterAuth({
         // Only enable cross-subdomain cookies in production, otherwise it breaks localhost
         crossSubDomainCookies: {
             enabled: process.env.NODE_ENV === 'production',
-            domain: '.freshdop.co.ke',
+            domain: '.freshdrop.co.ke',
         },
     },
     emailAndPassword: {
@@ -122,10 +122,12 @@ export const auth = betterAuth({
         // 🚨 Redirect errors back to your frontend login page
         errorURL:
             process.env.NODE_ENV === 'production'
-                ? 'https://www.freshdop.co.ke/auth/login'
+                ? 'https://www.freshdrop.co.ke/auth/login'
                 : 'http://localhost:5173/auth/login',
     },
     trustedOrigins: [
+        'https://freshdrop.co.ke',
+        'https://www.freshdrop.co.ke',
         'http://localhost:5173',
         'https://freshdop.co.ke',
         'https://www.freshdop.co.ke',

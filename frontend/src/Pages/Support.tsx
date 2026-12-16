@@ -260,7 +260,7 @@ export default function TabSupport() {
                                         CUSTOMER SUPPORT LINE
                                     </span>
                                     <span className="block truncate text-xs font-bold text-white sm:text-sm">
-                                        +254 700 123 456
+                                        +254 140 928 190
                                     </span>
                                 </div>
                             </div>

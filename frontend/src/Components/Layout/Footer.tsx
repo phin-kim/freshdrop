@@ -159,7 +159,7 @@ export default function Footer() {
                                 <MdMailOutline />
                             </span>
                             <span className="min-w-0 break-all">
-                                support@freshdop.co.ke
+                                support@freshdrop.co.ke
                             </span>
                         </div>
                         <div className="flex min-w-0 items-start gap-3">
@@ -179,7 +179,7 @@ export default function Footer() {
                             <span className="relative inline-flex h-2 w-2 rounded-full bg-[#7fc17f]"></span>
                         </span>
                         <span className="text-xs font-bold tracking-widest text-[#7fc17f] uppercase">
-                            Store Open: 06:00 AM - 09:00 PM
+                            Store Open: 08:00 AM - 07:30 PM
                         </span>
                     </div>
                 </div>

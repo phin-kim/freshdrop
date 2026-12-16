@@ -1,8 +1,32 @@
 {
     "installCommand": "cd .. && pnpm install",
+    "redirects": [
+        {
+            "source": "/:path((?!\\.well-known/assetlinks\\.json).*)",
+            "has": [
+                {
+                    "type": "host",
+                    "value": "(www\\.)?freshdop\\.co\\.ke"
+                }
+            ],
+            "destination": "https://freshdrop.co.ke/:path*",
+            "permanent": true
+        },
+        {
+            "source": "/:path((?!\\.well-known/assetlinks\\.json).*)",
+            "has": [
+                {
+                    "type": "host",
+                    "value": "www.freshdrop.co.ke"
+                }
+            ],
+            "destination": "https://freshdrop.co.ke/:path*",
+            "permanent": true
+        }
+    ],
     "rewrites": [
         {
-            "source": "/((?!robots\\.txt|sitemap\\.xml|icons8.*|grocery.*|og-image.*|pwa-icon.*).*)",
+            "source": "/((?!\\.well-known|robots\\.txt|sitemap\\.xml|icons8.*|grocery.*|og-image.*|pwa-icon.*).*)",
             "destination": "/index.html"
         }
     ]
